@@ -1,0 +1,160 @@
+/* ==========================================================================
+   AS QUATRO VONTADES · CAPÍTULO XI · RÊGHOS, A VONTADE DA ORDEM
+   --------------------------------------------------------------------------
+   O texto (PT e EN), as escolhas e as condições vêm de dados11.js, gerado do
+   documento CAP11_REGHOS_TEXTO_COMPLETO_v11.md. Este arquivo tem só as regras:
+   o que o capítulo lê dos anteriores, a chama, as mídias e a tela final.
+   Toda variável tem valor padrão: o capítulo funciona sem os anteriores.
+   ========================================================================== */
+var st = null;                       // o estado; o motor cria e guarda
+var ANTES = {};
+try { ANTES = JSON.parse(localStorage.getItem('aqv_estado') || '{}') || {}; } catch (e) { ANTES = {}; }
+
+// ---------------------------------------------------------------- o que veio dos capítulos anteriores
+function c8() { return ANTES.cap8 || {}; }
+function c4() { return ANTES.cap4 || {}; }
+function c3() { return ANTES.cap3 || {}; }
+function c7() { return ANTES.cap7 || {}; }
+function consorte() {
+  const v = c8().consorte !== undefined ? c8().consorte : (c7().consorte || (c4().noite === 'markus' ? 'markus' : c4().beijoJustine ? 'justine' : null));
+  return v === 'markus' || v === 'justine' ? v : null;
+}
+function comJustine() { return consorte() === 'justine'; }
+function josephMorreu() { return c8().joseph === 'morreu'; }
+function prece() { return c8().prece || 'mae'; }
+function inocentes() { return Array.isArray(c8().inocentesNomes) ? c8().inocentesNomes : []; }
+function inocentesHumanos() { return inocentes().filter((x) => x && x.id !== 'lavadeira'); }
+function correcoes() { return Number(c3().correcoes) || 0; }
+function sobreviventes() { const n = Number(c8().sobreviventes); return Number.isFinite(n) && n > 0 ? n : 40; }
+
+// ---------------------------------------------------------------- a chama de Laura (0 a 12)
+const CAP11 = {
+  CHAMA_MAX: 12,
+  chamaInicial() { return { alta: 9, media: 7, baixa: 5 }[c8().faixa] || 7; },
+  faixaDe(n) { return n >= 9 ? 'alta' : n >= 5 ? 'media' : 'baixa'; },
+  // efeitos que não são escolha (aplicados quando a linha aparece)
+  efeitoLinha(pid, linha) {
+    if (pid === 'b01' && /põe uma tigela cheia na mão de Laura/.test(linha.pt)) return { d: 1 };
+    if (pid === 'b01' && /bebem do mesmo gargalo/.test(linha.pt)) return { d: 1 };
+    if (pid === 'd07' && linha.voz === 'D38') return { d: 2, teto: 8 };
+    return null;
+  },
+  // golpes (d03, d04, d06): a chama perde uma parte do que tem
+  golpe(p) { const g = p.golpe; if (!g) return 0; return consorte() === 'markus' ? g[1] : g[0]; },
+  // a partir da praça, a chama não desce de 1 até o sopro
+  semGameOverDesde: 'e01',
+};
+function faixa() { return CAP11.faixaDe(st ? st.chama : 7); }
+
+// ---------------------------------------------------------------- textos com lacunas
+function preencher(t, lang) {
+  const nomes = inocentes().map((x) => (lang === 'en' ? x.en || x.pt : x.pt) || '').filter(Boolean).map((n, k) => (k > 0 ? n.replace(/^A Nymae$/, 'a Nymae').replace(/^The Nymae$/, 'the Nymae') : n));
+  const humanos = inocentesHumanos().map((x) => (lang === 'en' ? x.en || x.pt : x.pt));
+  const junta = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + (lang === 'en' ? ' and ' : ' e ') + a[a.length - 1]);
+  return String(t)
+    .replace(/\{sobreviventes\}|\{survivors\}/g, String(sobreviventes()))
+    .replace(/\{nomes\}|\{names\}/g, junta(nomes))
+    .replace(/\{nome\}|\{name\}/g, humanos[0] || '');
+}
+
+// ---------------------------------------------------------------- mídias
+// Imagens novas que você ainda vai gerar: enquanto não existem, o motor usa a provisória (de outro capítulo).
+const MIDIA = {
+  img: (n) => 'assets/images/' + n + '.jpg',
+  prov: {
+    'mesa-vale': 'mesa', 'a01-maos': 'mesa', 'a02-cadeiras': 'mesa-figuras', 'a03-tres-fios': 'mesa-figuras', 'vale-velas': 'f-depois',
+    'a05-porta-luz': 'porta-entreaberta', 'a06-borda': 'mesa', 'a07-laura-noite': 'e04-tenda', 'visao-mesa': 'mesa', 'goelas-alto': 'd01-goelas',
+    'b02-tumulos': 'd05-tumulo', 'b03-lista': 'e04-tenda', 'estrada-volta': 'c-dia', 'c01-tigela': 'c-noite', 'c02-mao-vela': 'quarto-vela',
+    'c03-berco': 'menina-dormindo', 'c04-soldado': 'c-feridos', 'c05-culpa': 'c-noite', 'c08-varr': 'e03-varr', 'c11-estrada': 'a07-portao',
+    'capital-velas': 'a06-templo', 'd01-portao': 'a07-portao', 'd02-conselho': 'a04-aubert', 'd03-lei': 'a04-caderno', 'd04-espada': 'a05-deixar',
+    'd04-mapa': 'a04-caderno', 'd05-escada': 'a03-corredor', 'd06-quarto': 'a03-dolores', 'd06b-carta': 'a03-dolores', 'carta-papel': 'a03-dolores',
+    'd07-abraco': 'a02-capela', 'd07-fria': 'a02-capela', 'templo-pedra': 'a06-templo', 'e01-praca': 'a07-portao', 'e02-templo-laura': 'a06-templo',
+    'e03-pedra': 'a06-templo', 'e04b-cavaleiro': 'cavaleiro-sombra', 'e05-sopro-cavaleiro': 'a06-templo', 'e05-sopro-pedra': 'a06-templo',
+    'e06-corredor-templo': 'a06-templo', 'codex-lei-portao': 'codex-goelas', 'codex-esmer': 'a06-templo', 'codex-alvena': 'a05-deixar',
+    'vontade-thrym': 'mesa-figuras', 'vontade-aelith': 'mesa-figuras',
+  },
+  // a imagem da página pode mudar com a rota
+  imgDaPagina(p) {
+    if (p.id === 'b01') return josephMorreu() ? 'f13-posto' : 'f13-joseph';
+    if (p.id === 'd04') return c8().espada === 'deixar' ? 'd04-espada' : 'd04-mapa';
+    if (p.id === 'd07') return c8().justine === 'prometeu' ? 'd07-abraco' : 'd07-fria';
+    if (p.id === 'e05') return st.escolhas.ultima === 'descer' ? 'e05-sopro-cavaleiro' : 'e05-sopro-pedra';
+    if (p.id === 'a02' && st.olhando) return { gwor: 'vontade-thrym', mehtra: 'vontade-aelith', kelua: 'a02-cadeiras' }[st.olhando] || p.img;
+    return p.img;
+  },
+  // vídeos que existem como loop; os de gesto (porta) o motor arrasta pelo dedo
+  video: (n) => 'assets/video/' + n + '.mp4',
+  zona(z) {
+    if (!z) return null;
+    const f = z === 'oratorio' ? 'oratorio.mp3' : /-loop$/.test(z) ? z + '.mp3' : z + '-loop.mp3';
+    return 'assets/audio/' + f;
+  },
+  zonaProv: { 'vale-chamas': 'deserto-noite-loop.mp3', 'vale-noite': 'deserto-noite-loop.mp3', 'tenda': 'acampamento-loop.mp3', 'estrada-dia': 'estrada-loop.mp3',
+    'estrada-noite': 'acampamento-loop.mp3', 'memoria': 'quarto-vela-loop.mp3', 'vela-vento': 'dunas-loop.mp3', 'vela-silencio': 'quarto-vela-loop.mp3',
+    'capital-calada': 'capital-dia-loop.mp3', 'sala-mapas': 'aposentos.mp3', 'quarto-vazio': 'aposentos.mp3', 'praca-muda': 'capital-dia-loop.mp3',
+    'templo-noite': 'capital-noite-loop.mp3', 'esmer': 'capital-noite-loop.mp3' },
+  voz: (id) => 'assets/audio/voz/' + id + '.mp3',
+  sfx: (n) => 'assets/audio/sfx/' + n + '.mp3',
+};
+
+// ---------------------------------------------------------------- textos da interface
+const UI11 = {
+  pt: { capitulo: 'Capítulo XI', titulo: 'Rêghos, a Vontade da Ordem', sub: 'O Cavaleiro e a Juíza', fone: 'Use fones. O capítulo tem voz.', comecar: 'Começar', continuar: 'Continuar de onde parei',
+    prox: 'Próxima', cont: 'Continuar', pensa: 'pensa', laura: 'Laura pensa', outraVoz: 'Outra voz', esmer: 'Esmér', ouve: 'Minha escolhida ouve.', vacila: 'Minha escolhida vacila.',
+    segure: 'Segure a palavra até ela acender.', retirar: 'Arraste a mão para fora da mesa.', maos: 'Segure para pôr as mãos na mesa.', porta: 'Arraste a porta.', subir: 'Toque para subir.',
+    carta: 'Passe o dedo na carta.', cidade: 'Segure o dedo sobre a praça.', visao: 'Toque nas chamas.', recomeca: 'O capítulo recomeça.', pular: 'Pular até a noite no vale',
+    fimLivro: 'Fim do Livro I.', revela: 'O luto tem nome.', notas: 'O que ficou', codex: 'Codex', jogar: 'Começar', duasMaos: 'Duas mãos. Segure as chamas.', vela1: 'Proteja a chama do vento. Ela também precisa de ar.', voltar: 'Jogar de novo',
+    escolha: 'Escolha' },
+  en: { capitulo: 'Chapter XI', titulo: 'Rêghos, the Will of Order', sub: 'The Knight and the Judge', fone: 'Use headphones. This chapter has a voice.', comecar: 'Begin', continuar: 'Continue where I left off',
+    prox: 'Next', cont: 'Continue', pensa: 'thinks', laura: 'Laura thinks', outraVoz: 'Another voice', esmer: 'Esmér', ouve: 'My chosen listens.', vacila: 'My chosen falters.',
+    segure: 'Hold the word until it lights.', retirar: 'Drag the hand off the table.', maos: 'Hold to lay your hands on the table.', porta: 'Drag the door.', subir: 'Tap to climb.',
+    carta: 'Run your finger over the letter.', cidade: 'Hold your finger over the square.', visao: 'Touch the flames.', recomeca: 'The chapter begins again.', pular: 'Skip to the night in the valley',
+    fimLivro: 'End of Book I.', revela: 'Grief has a name.', notas: 'What remained', codex: 'Codex', jogar: 'Begin', duasMaos: 'Two hands. Hold the flames.', vela1: 'Shelter the flame from the wind. It needs air too.', voltar: 'Play again',
+    escolha: 'Choice' },
+};
+// nomes de quem pensa ou fala, em inglês
+const NOMES_EN = {
+  'Joseph pensa': 'Joseph thinks', 'Um soldado do posto pensa': 'A soldier of the post thinks', 'Varr pensa': 'Varr thinks', 'Ansel pensa': 'Ansel thinks',
+  'A mulher do templo pensa': 'The woman in the temple thinks', 'Um ferido pensa': 'A wounded man thinks', 'O rapaz pensa': 'The boy thinks', 'A criada pensa': 'The maid thinks',
+  'Tobias pensa': 'Tobias thinks', 'O soldado sem a mão pensa': 'The soldier without a hand thinks', 'Um guarda do portão sul pensa': 'A guard of the south gate thinks',
+  'O pai pensa': 'The father thinks', 'Um cabo pensa': 'A corporal thinks', 'Um padeiro pensa': 'A baker thinks', 'Uma viúva pensa': 'A widow thinks', 'Uma mãe pensa': 'A mother thinks',
+  'O mais velho pensa': 'The oldest thinks', 'O das contas pensa': 'The man of accounts thinks', 'A de luto pensa': 'The woman in mourning thinks', 'Aubert pensa': 'Aubert thinks',
+  'Osmund pensa': 'Osmund thinks', 'O mais velho': 'The oldest', 'Laura, seis anos': 'Laura, six years old', 'Soldado': 'Soldier', 'Oficial': 'Officer', 'Cavaleiro': 'The Knight',
+};
+
+// ---------------------------------------------------------------- a tela final (o narrador, fora da história)
+function telaFinal(lang) {
+  const pt = lang !== 'en', L = (a, b) => (pt ? a : b), e = st.escolhas;
+  const desceu = e.ultima === 'descer';
+  const frase = desceu ? L('Rêghos desceu ao templo. Ela apagou a vela diante dele.', 'Rêghos went down to the temple. She put out the candle in front of him.')
+    : L('Rêghos acompanhou Laura do Último Gole até Redom. Ela apagou a vela.', 'Rêghos followed Laura from the Last Swallow to Redom. She put out the candle.');
+  const n = [];
+  if (josephMorreu()) n.push(L('Joseph morreu no Último Gole, entre o Maior e os arqueiros.', 'Joseph died at the Last Swallow, between the Biggest and the archers.'));
+  else if (c8().vinho === 'prometer') n.push(L('Joseph guardou o vinho para a volta, e os dois beberam.', 'Joseph kept the wine for her return, and they drank it.'));
+  else n.push(L('Joseph ficou olhando a estrada depois do último.', 'Joseph went on watching the road after the last man.'));
+  n.push({ honra: L('Varr ganhou a canção, e a coluna cantou com ele.', 'Varr got his song, and the column sang it with him.'), calar: L('Varr cantou sozinho.', 'Varr sang alone.'), ordem: L('Varr foi para o fim da coluna.', 'Varr went to the back of the column.') }[e.D6] || '');
+  n.push({ disciplina: L('Os mortos foram para a Capital com nome.', 'The dead went to the Capital with their names.'), ordem: L('Os mortos foram para a Capital num número.', 'The dead went to the Capital as a number.') }[e.D2] || '');
+  n.push({ ordem: L('Laura contou ao conselho o que viu no Último Gole, e Redom inteira repetiu.', 'Laura told the council what she saw at the Last Swallow, and all of Redom repeated it.'), forca: L('Laura deu ao conselho só os números.', 'Laura gave the council only the numbers.') }[e.relato] || '');
+  if (comJustine()) n.push(c8().justine === 'prometeu' ? L('Justine deixou tinta no rosto dela.', 'Justine left ink on her face.') : L('Justine foi ao enterro no lugar dela.', 'Justine went to the burial in her place.'));
+  else if (consorte() === null) n.push(L('Justine escreveu a segunda linha da lei.', 'Justine wrote the law’s second line.'));
+  n.push(e.carta === 'honra' ? L('Dolores contou a vigésima primeira volta. Laura leu a carta e a guardou na armadura.', 'Dolores counted the twenty-first return. Laura read the letter and kept it in her armour.')
+    : L('Dolores contou a vigésima primeira volta. Laura não abriu a carta. Tobias guardou.', 'Dolores counted the twenty-first return. Laura did not open the letter. Tobias kept it.'));
+  if (c8().espada === 'deixar') n.push(L('A espada de Simon voltou de Alvena embrulhada.', 'Simon’s sword came back from Alvena wrapped in cloth.'));
+  n.push({ mae: L('A vela que subiu no templo foi Rêghos.', 'The candle that rose in the temple was Rêghos.'), perdao: L('A mão no ombro foi Rêghos.', 'The hand on her shoulder was Rêghos.'), grakh: L('Laura pediu para matar o Grakh, e Rêghos não se mexeu.', 'Laura asked to kill the Grakh, and Rêghos did not move.') }[prece()]);
+  const dela = ['livre1', 'livre2', 'livre3'].filter((k) => e[k] === 'dela').length;
+  n.push(dela >= 2 ? L('Rêghos acha que foi Laura quem quis a espada e o Torneio.', 'Rêghos believes it was Laura who wanted the sword and the Tournament.')
+    : L('Rêghos acha que foi ele quem quis a espada e o Torneio.', 'Rêghos believes it was he who wanted the sword and the Tournament.'));
+  return { frase, notas: n.filter(Boolean) };
+}
+
+// ---------------------------------------------------------------- o que o capítulo grava (aqv_estado.cap11)
+function estadoFinal() {
+  const e = st.escolhas;
+  return {
+    chamaInicial: st.chamaInicial, chamaChegada: st.chamaChegada == null ? null : st.chamaChegada, chamaMinima: st.chamaMin, faixaAntesDoFim: st.faixaAntesDoFim || null,
+    gameOvers: st.gameOvers || 0, livre: [e.livre1 || null, e.livre2 || null, e.livre3 || null],
+    escolhas: Object.assign({}, e), esmerCedo: !!st.f.esmerVista, desceu: e.ultima === 'descer', leiDuasLinhas: true,
+    carta: e.carta || null, relato: e.relato || null, duasMaos: st.jogos.duasMaos || null, vela: [st.jogos.vela1 || null, st.jogos.vela2 || null, st.jogos.vela3 || null],
+    quando: new Date().toISOString(),
+  };
+}

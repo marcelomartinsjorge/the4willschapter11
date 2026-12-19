@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>As Quatro Vontades · Capítulo XI · Rêghos</title>
+<meta name="description" content="Rêghos, a Vontade da Ordem. O Cavaleiro e a Juíza. Último capítulo do Livro I.">
+<meta property="og:title" content="As Quatro Vontades · Capítulo XI · Rêghos">
+<meta property="og:image" content="assets/images/og-cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cap11.css">
+</head>
+<body class="carregando">
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<div id="vinheta"></div>
+
+<header id="hud">
+  <div id="vela" title="">
+    <svg viewBox="0 0 60 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="gChama" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffc35a"/><stop offset="1" stop-color="#d9531f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gAzul" cx="50%" cy="75%" r="60%"><stop offset="0" stop-color="#e6f2ff"/><stop offset=".5" stop-color="#6aa3ff"/><stop offset="1" stop-color="#1b3c8a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse id="halo" cx="30" cy="30" rx="26" ry="30" fill="url(#gChama)" opacity=".25"/>
+      <path id="chama" d="M30 8 C38 22 42 30 30 46 C18 30 22 22 30 8Z" fill="url(#gChama)"/>
+      <line x1="30" y1="44" x2="30" y2="52" stroke="#2a1d12" stroke-width="2"/>
+      <rect id="cera" x="20" y="52" width="20" height="62" rx="3" fill="#e9dcc0"/>
+    </svg>
+  </div>
+  <div id="nomeLaura">Laura</div>
+  <nav id="botoes">
+    <button id="bCodex" type="button" aria-label="Codex">✦</button>
+    <button id="bSom" type="button" aria-label="Som">♪</button>
+    <button id="bLang" type="button">EN</button>
+  </nav>
+</header>
+
+<main id="palco">
+  <div id="cartao" class="hide"></div>
+  <div id="texto" aria-live="polite"></div>
+  <div id="escolha" class="hide"></div>
+  <div id="acao"><button id="bProx" type="button" class="hide">Continuar</button></div>
+</main>
+
+<div id="camada"></div>
+<div id="toasts"></div>
+
+<section id="codex" class="hide" aria-modal="true" role="dialog">
+  <div class="cx-in">
+    <button id="cxFechar" type="button" aria-label="Fechar">×</button>
+    <div id="cxLista"></div>
+    <div id="cxCorpo"><div id="cxImg"></div><p id="cxEye"></p><h2 id="cxTitulo"></h2><div id="cxTexto"></div></div>
+  </div>
+</section>
+
+<section id="capa">
+  <div class="capa-in">
+    <p class="eyebrow" data-i="capitulo">Capítulo XI</p>
+    <h1 data-i="titulo">Rêghos, a Vontade da Ordem</h1>
+    <p class="sub" data-i="sub">O Cavaleiro e a Juíza</p>
+    <p class="aviso-fone" data-i="fone">Use fones. O capítulo tem voz.</p>
+    <button id="bComecar" type="button" data-i="comecar">Começar</button>
+    <button id="bContinuar" type="button" class="hide" data-i="continuar">Continuar de onde parei</button>
+  </div>
+</section>
+
+<section id="fim" class="hide"></section>
+
+<script src="dados11.js"></script>
+<script src="capitulo11.js"></script>
+<script src="jogos11.js"></script>
+<script src="motor11.js"></script>
+</body>
+</html>

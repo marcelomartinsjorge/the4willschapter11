@@ -1,0 +1,29 @@
+# As Quatro Vontades · Capítulo XI · Rêghos, a Vontade da Ordem · livro interativo
+
+Último capítulo do Livro I. POV de Rêghos, a Vontade que Redom chama de Cavaleiro e de Juíza.
+
+## Os arquivos
+
+- `index.html` · o livro
+- `dados11.js` · o texto inteiro (PT e EN), as escolhas e as condições. **É gerado** do documento `CAP11_REGHOS_TEXTO_COMPLETO_v11.md` pelo `tools/build11.py`. Para mudar o texto, mude o documento e gere de novo: `python3 tools/build11.py`
+- `capitulo11.js` · as regras: o que o capítulo lê dos anteriores (`aqv_estado.cap3`, `cap4`, `cap7`, `cap8`), a chama de Laura, as mídias, a tela final e o que ele grava (`aqv_estado.cap11`)
+- `motor11.js` · o motor: páginas, linhas, escolhas, a vontade que acende na pedra, os gestos, a Visão da Mesa, o codex, o game over
+- `jogos11.js` · os minijogos: Duas mãos, A mão e a vela (três noites), o campo de luzes e a praça
+- `cap11.css` · o visual
+
+## As mídias
+
+Toda mídia nova tem o nome que está nos documentos de mídias (`CAP11_REGHOS_MIDIAS_v3_1_IMAGENS.md` e `..._v3_2_VIDEOS_SONS_VOZES.md`).
+
+- **Imagens:** `assets/images/<nome>.jpg`. Enquanto uma imagem nova não existe, o capítulo mostra uma provisória de outro capítulo, da pasta `assets/images/prov/`. Quando a certa chega com o nome certo, ela entra sozinha.
+- **Vídeos:** `assets/video/<nome>.mp4`.
+- **Ambientes:** `assets/audio/<nome>-loop.mp3`. Os que faltam tocam um ambiente parecido dos capítulos anteriores.
+- **Efeitos:** `assets/audio/sfx/<nome>.mp3`.
+- **Vozes:** `assets/audio/voz/<código>.mp3` (`D01.mp3`, `I03.mp3`, `J1.mp3`…). As do Cavaleiro (`cav-*.mp3`) já vêm do Cap. III.
+
+## Para testar
+
+- `index.html?pagina=d06b` abre direto numa página, com o estado padrão.
+- O capítulo funciona sem os anteriores: toda variável tem valor padrão.
+
+Endereço previsto: https://marcelomartinsjorge.github.io/the4willschapter11/
