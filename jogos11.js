@@ -122,9 +122,11 @@ async function vela({ noite = 1, Som }) {
   const C = () => [W() / 2, H() * .58];
   let mao = { x: W() * .2, y: H() * .6, dentro: true }, saude = 1, colado = 0, fora = 0, tent = 0, fraco = 1;
   let cansou = false;   // terceira noite: depois de vinte segundos de insistência, a mão de pedra pesa e desce
-  o.addEventListener('pointermove', (e) => { if (cansou) return; mao.x = e.clientX; mao.y = e.clientY; mao.dentro = true; });
+  // a mesa é a área de jogo; a faixa de 6% nas bordas é fora dela (no celular, tirar o dedo também tira a mão)
+  const naMesa = (x, y) => x > W() * .06 && x < W() * .94 && y > H() * .06 && y < H() * .94;
+  o.addEventListener('pointermove', (e) => { if (cansou) return; mao.x = e.clientX; mao.y = e.clientY; mao.dentro = naMesa(e.clientX, e.clientY); });
   o.addEventListener('pointerleave', () => { mao.dentro = false; });
-  o.addEventListener('pointerdown', (e) => { mao.x = e.clientX; mao.y = e.clientY; mao.dentro = true; });
+  o.addEventListener('pointerdown', (e) => { if (cansou) return; mao.x = e.clientX; mao.y = e.clientY; mao.dentro = naMesa(e.clientX, e.clientY); });
   o.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') mao.dentro = false; });
   const dur = 30; let t0 = performance.now(), ult = t0, insistiu = 0;
   // rajadas: ângulo de onde vem, início, duração, falsa
@@ -169,15 +171,18 @@ async function vela({ noite = 1, Som }) {
       if (mao.dentro && dist < 34) colado += dt; else colado = Math.max(0, colado - dt * 2);
       let dano = vento * dt + (colado > 2 ? .35 * dt : 0);
       if (noite === 3) {
-        // a chama se deita sozinha; a mão perto piora; a mão fora por três segundos a levanta
-        const perto = mao.dentro && dist < 220;
-        if (perto) { dano += .16 * dt; fora = 0; insistiu += dt; } else { fora += dt; }
-        if (!perto && fora > 3) { saude = Math.min(1, saude + dt * .5); if (saude >= .98) return res({ noite, tentativas: tent, tirouMao: true }); }
-        else if (!perto) dano += .02 * dt;
+        // a chama se deita sozinha enquanto a mão estiver na mesa, em qualquer lugar (perto, pior);
+        // só a mão fora da mesa por três segundos a levanta
+        if (mao.dentro) { dano += (dist < 220 ? .16 : .08) * dt; fora = 0; insistiu += dt; } else { fora += dt; }
+        if (!mao.dentro && fora > 3) { saude = Math.min(1, saude + dt * .5); if (saude >= .98) return res({ noite, tentativas: tent, tirouMao: true }); }
+        else if (!mao.dentro) dano += .02 * dt;
+        // a borda da mesa, bem fraca, para o jogador ver onde ela acaba
+        cx.strokeStyle = 'rgba(200,210,230,.10)'; cx.lineWidth = 1; cx.strokeRect(W() * .06, H() * .06, W() * .88, H() * .88);
         if (insistiu > 20 && !cansou) { cansou = true; mao.dentro = false; }
         if (cansou && mao.y < H() + 60) { mao.y += 90 * dt; mao.dentro = true; if (mao.y > H()) mao.dentro = false; }
       } else if (!deVento && colado < 1) saude = Math.min(1, saude + .06 * dt);
       saude -= dano;
+      if (noite === 3 && saude < .08) saude = .08;   // na terceira noite a chama não morre: fica deitada até a mão sair (ou pesar e descer)
       if (saude <= 0) { tent++; Som.sfx('vela-sufoca', .6); if (tent >= 3) return res({ noite, tentativas: tent, passou: true }); fraco = Math.max(.5, fraco - .2); saude = .8; t0 = performance.now(); rajadas = plano(); }
       if (noite !== 3 && t > dur) return res({ noite, tentativas: tent });
       // a vela

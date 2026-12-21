@@ -979,7 +979,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - 🕯 **O mais velho pensa:** Enterrei três generais desta cadeira. Nenhum trouxe tão pouca gente de volta.
     - *EN:* I’ve buried three generals from this chair. None brought so few people back.
 - **[tesoureiro]** “O das contas.” *(EN: The man of accounts.)*
-  - 🕯 **O das contas pensa:** Vou ter de pagar soldo a quase dois mil viúvas, até os filhos crescerem.
+  - 🕯 **O das contas pensa:** Vou ter de pagar soldo a quase duas mil viúvas, até os filhos crescerem.
     - *EN:* I’ll have to pay almost two thousand widows, until the children grow up.
 - **[matriarca]** “A de luto.” *(EN: The woman in mourning.)*
   - 🕯 **A de luto pensa:** Eu disse ao meu filho que com a Lâmina ele estava seguro.
@@ -1582,7 +1582,7 @@ Nunca dois donos no mesmo quadro.
 |---|---|---|
 | 1 · c02 | um vento só, do poente, em rajadas | entrar na frente, recuar na calmaria |
 | 2 · c06 | dois ventos que se alternam; um deles finge e não vem | ler as linhas de areia, e não correr para todo sopro |
-| 3 · c09 | nenhum vento. A chama se deita sozinha, e toda vez que a mão chega perto ela piora | **tirar a mão.** Quando a mão sai da tela e fica fora por três segundos, a chama se levanta |
+| 3 · c09 | nenhum vento. A chama se deita sozinha, e toda vez que a mão chega perto ela piora | **tirar a mão.** Enquanto a mão estiver na mesa, perto ou longe, a chama continua deitada. Quando ela sai da mesa (a borda aparece bem fraca na tela; no celular, basta tirar o dedo) e fica fora por três segundos, a chama se levanta. Nesta noite a chama não apaga |
 
 - Cada noite dura 25 a 35 segundos. Se a chama se deitar até o pavio, a noite recomeça de onde o vento começou, e a partir da segunda vez o vento vem um pouco mais fraco, sem aviso.
 - **Não mexe na chama de Laura.** Mexe no jogador: em `d06`, no quarto, a resposta certa é “Calar”, e ele já sabe por quê.
