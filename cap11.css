@@ -184,3 +184,8 @@ body.carregando #hud, body.e07 #hud #vela, body.e07 #botoes { visibility: hidden
 #cxEye { font-family: var(--ui); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ouro); margin: 0; }
 #cxTitulo { font-family: var(--insc); font-weight: 400; margin: 4px 0 10px; } #cxTexto p { font-size: 19px; line-height: 1.5; }
 @media (max-width: 640px) { .cx-in { grid-template-columns: 1fr; } #texto { max-height: 58vh; } #palco { padding-top: 80px; } }
+
+/* mídias finais */
+.mao { background: url("assets/images/mao-pedra.png") center/auto 86% no-repeat, radial-gradient(circle at 40% 35%, #3a342c, #15120e); color: transparent; }
+#capa { background: linear-gradient(rgba(5,4,5,.55), rgba(5,4,5,.88)), url("assets/images/capa.jpg") center 30%/cover no-repeat, #050405; }
+body[data-pag="e06"] .bg-layer { filter: brightness(.55) saturate(.8); }

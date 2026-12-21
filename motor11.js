@@ -35,7 +35,9 @@ const Som = {
     a.addEventListener('error', () => { if (alt) { a.src = alt; a.play().catch(() => {}); } }, { once: true });
     a.play().catch(() => {}); return a;
   },
-  sfx(n, vol = .8) { return this.tocar(MIDIA.sfx(n), vol); },
+  // efeitos com variações (chamas-apagam1..4 etc.): sorteia uma
+  variantes: { 'chamas-apagam': 4, 'multidao-vira': 4, 'vento-mao': 3 },
+  sfx(n, vol = .8) { const k = this.variantes[n]; return this.tocar(MIDIA.sfx(k ? n + (1 + Math.floor(Math.random() * k)) : n), vol); },
   fala(id) {
     if (!id) return null;
     if (this.voz) { this.voz.pause(); }
@@ -89,12 +91,13 @@ async function fundo(nome, video, opts = {}) {
   if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio');
   bgVideo = null;
   if (video) {
-    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    const v = document.createElement('video'); v.muted = !(opts.som && Som.ligado); v.volume = .9; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
     v.loop = !opts.arrasto && !opts.umaVez; v.autoplay = !opts.arrasto;
-    v.addEventListener('error', () => v.remove(), { once: true });
+    v.addEventListener('error', () => { v.remove(); if (opts.semVideo) opts.semVideo(); }, { once: true });
     v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
     v.src = MIDIA.video(video); layer.appendChild(v); bgVideo = v;
     if (opts.depois) v.addEventListener('ended', () => fundo(nome, opts.depois), { once: true });
+    if (opts.som) v.addEventListener('ended', () => { v.muted = true; }, { once: true });
   }
   bg.appendChild(layer); requestAnimationFrame(() => layer.classList.add('on'));
   [...bg.children].filter((c) => c !== layer).forEach((c) => { c.classList.remove('on'); setTimeout(() => c.remove(), 1400); });
@@ -228,18 +231,36 @@ const GESTO = {
     const o = overlay('ov-gesto ov-porta');
     o.innerHTML = `<div class="porta"><i class="f1"></i><i class="f2"></i><b class="luz"></b></div><div class="trilho"><button class="pux" type="button" aria-label="${U('porta')}"></button></div><p class="dica">${U('porta')}</p>`;
     const tri = $('.trilho', o), pux = $('.pux', o), porta = $('.porta', o);
-    let k = 0, meio = false; const vid = bgVideo;
+    let k = 0, meio = false, rangeu = false; const vid = bgVideo;
+    let alvoV = 0, rafV = 0;
+    const segue = (alvo) => {
+      alvoV = alvo; if (rafV) return;
+      const passo = () => {
+        const falta = alvoV - vid.currentTime;
+        if (falta <= .03) { vid.pause(); rafV = 0; return; }
+        vid.playbackRate = clamp(falta / .35, .6, 2.5); if (vid.paused) vid.play().catch(() => {});
+        rafV = requestAnimationFrame(passo);
+      };
+      rafV = requestAnimationFrame(passo);
+    };
+    if (vid && !abrir) { vid.muted = !Som.ligado; vid.preservesPitch = false; }
+    if (vid && abrir) vid.muted = true;
     const aplica = () => {
       const fechada = abrir ? 1 - k : k;              // 0 = aberta, 1 = fechada
       porta.style.setProperty('--f', fechada.toFixed(3));
-      if (vid && vid.duration) { try { vid.currentTime = (abrir ? 1 - k : k) * (vid.duration - .05); } catch (e) {} }
+      if (vid && vid.duration) {
+        const alvo = (abrir ? 1 - k : k) * (vid.duration - .05);
+        if (abrir || vid.muted) { try { vid.currentTime = alvo; } catch (e) {} }
+        else segue(alvo);   // fechar: o vídeo anda atrás do dedo, tocando, para o rangido da porta soar junto
+      }
+      if (abrir && k > .02 && !rangeu) { rangeu = true; Som.sfx('porta-luz', .7); }
       if (!meio && k > .5) { meio = true; Som.sfx('dobradica', .8); }
     };
     aplica();
     return new Promise((res) => {
       let x0 = null, fim = false;
       pux.addEventListener('pointerdown', (e) => { x0 = e.clientX - k * (tri.clientWidth - pux.clientWidth); pux.setPointerCapture(e.pointerId); });
-      pux.addEventListener('pointermove', (e) => { if (x0 == null || fim) return; const w = tri.clientWidth - pux.clientWidth; k = clamp((e.clientX - x0) / w, 0, 1); pux.style.transform = `translateX(${k * w}px)`; aplica(); if (k >= .98) { fim = true; Som.sfx(abrir ? 'porta-luz' : 'porta-fecha', .8); setTimeout(() => { o.fechar(); res(); }, 600); } });
+      pux.addEventListener('pointermove', (e) => { if (x0 == null || fim) return; const w = tri.clientWidth - pux.clientWidth; k = clamp((e.clientX - x0) / w, 0, 1); pux.style.transform = `translateX(${k * w}px)`; aplica(); if (k >= .98) { fim = true; if (vid && !abrir) { alvoV = vid.duration; } Som.sfx(abrir ? 'porta-luz' : 'porta-fecha', .8); setTimeout(() => { o.fechar(); res(); }, 600); } });
       pux.addEventListener('pointerup', () => { x0 = null; });
       pux.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'Enter') { k = Math.min(1, k + .1); const w = tri.clientWidth - pux.clientWidth; pux.style.transform = `translateX(${k * w}px)`; aplica(); if (k >= .98 && !fim) { fim = true; setTimeout(() => { o.fechar(); res(); }, 600); } } });
     });
@@ -373,7 +394,9 @@ async function pagina(p) {
   if (p.cartao) return cartao(p);
   const gestoPorta = (p.itens || []).some((x) => x.t === 'gesto' && (x.g === 'porta' || x.g === 'abrir'));
   const umaVez = p.id === 'e05';
-  await fundo(MIDIA.imgDaPagina(p), p.video, { arrasto: gestoPorta, umaVez, depois: umaVez ? 'vela-fumaca' : null });
+  let semSopro = false;   // e05: o som do sopro vem do próprio vídeo; se o vídeo faltar, toca o efeito
+  await fundo(MIDIA.imgDaPagina(p), p.video, { arrasto: gestoPorta, umaVez, depois: umaVez ? 'vela-fumaca' : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
+  if (p.id === 'e06') st.f.e06Esmer = 0;
   if (p.zona) Som.zona(p.zona); else if (['d06', 'e05', 'e07'].includes(p.id)) Som.zona(null);
   if (p.id === 'parte4' || p.id === 'd01') st.chamaChegada = st.chamaChegada == null ? st.chama : st.chamaChegada;
   if (p.id === 'e05') st.faixaAntesDoFim = faixa();
@@ -385,7 +408,16 @@ async function pagina(p) {
     if (it.t === 'linha') {
       mostraLinha(it);
       const ef = CAP11.efeitoLinha(p.id, it); if (ef) mudaChama(ef.d, ef.teto);
-      if (p.id === 'e05' && it.voz === 'D43') { st.chama = 0; desenhaVela('desce'); Som.sfx('sopro', .9); }
+      if (p.id === 'e05' && it.voz === 'D43') { st.chama = 0; desenhaVela('desce'); if (semSopro || !bgVideo) Som.sfx('sopro', .9); }
+      if (p.id === 'e05' && st.escolhas.ultima === 'descer' && /^(Ela passa por ele|She walks past him)/.test(it.pt || '')) {
+        // o Cavaleiro se desfaz: o vídeo toca uma vez, com o som dele, e volta para a fumaça
+        fundo(MIDIA.imgDaPagina(p), 'cavaleiro-some', { umaVez: true, depois: 'vela-fumaca', som: true, semVideo: () => Som.sfx('cavaleiro-po', .8) });
+      }
+      if (p.id === 'e06' && it.quem === 'esmer') {
+        // a primeira fala de Esmér leva ao laranjal (Cap. II); a segunda, às mãos de Dolores (Cap. IV)
+        st.f.e06Esmer = (st.f.e06Esmer || 0) + 1;
+        if (st.f.e06Esmer === 1) fundo('laranjal-lua', null); else if (st.f.e06Esmer === 2) fundo('dolores-maos', 'dolores-maos');
+      }
       await toque();
     } else if (it.t === 'escolha') {
       if (!vale(it.se)) continue;

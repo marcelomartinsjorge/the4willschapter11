@@ -20,6 +20,7 @@ const TXT = {
     comecar: 'Begin',
   },
 };
+const MAO_IMG = new Image(); MAO_IMG.src = 'assets/images/mao-pedra.png';
 const L = () => { try { return localStorage.getItem('livro_lang') === 'en' ? 'en' : 'pt'; } catch (e) { return 'pt'; } };
 
 function tela(cls) {
@@ -186,7 +187,11 @@ async function vela({ noite = 1, Som }) {
       cx.save(); cx.translate(vx, vy - 4); cx.rotate(deita + (deVento ? Math.sin(t * 20) * .12 : 0));
       chamaPeq(cx, 0, -16 * saude, 7 + 12 * saude, .9, azul); cx.restore();
       // a mão de pedra
-      if (mao.dentro) {   // a mão de pedra branca, em concha
+      if (mao.dentro && MAO_IMG.complete && MAO_IMG.naturalWidth) {   // a mão de pedra (imagem): a palma virada para a vela
+        const hh = Math.min(170, H() * .26), ww = hh * MAO_IMG.naturalWidth / MAO_IMG.naturalHeight;
+        cx.save(); cx.translate(mao.x, mao.y); cx.rotate(ang); if (Math.cos(ang) < 0) cx.scale(1, -1);
+        cx.drawImage(MAO_IMG, -ww / 2, -hh / 2, ww, hh); cx.restore();
+      } else if (mao.dentro) {   // reserva: a mão de pedra desenhada
         const g = cx.createRadialGradient(mao.x - 8, mao.y - 10, 4, mao.x, mao.y, 40); g.addColorStop(0, '#f1ece2'); g.addColorStop(1, '#8c8478');
         cx.save(); cx.translate(mao.x, mao.y); cx.rotate(ang + Math.PI / 2); cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, 28, 36, 0, 0, 6.283); cx.fill();
         cx.strokeStyle = 'rgba(60,55,50,.5)'; cx.lineWidth = 1; for (let f = -2; f <= 2; f++) { cx.beginPath(); cx.moveTo(f * 9, -30); cx.lineTo(f * 8, -8); cx.stroke(); } cx.restore();

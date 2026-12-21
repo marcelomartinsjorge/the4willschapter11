@@ -27,3 +27,11 @@ Toda mídia nova tem o nome que está nos documentos de mídias (`CAP11_REGHOS_M
 - O capítulo funciona sem os anteriores: toda variável tem valor padrão.
 
 Endereço previsto: https://marcelomartinsjorge.github.io/the4willschapter11/
+
+## Mídias (21/12)
+- Entraram as imagens, os vídeos, os ambientes, os efeitos e as vozes enviados em 21/12.
+- `vontade-chega.mp3` é a soma de `vontade-chega1` e `vontade-chega2`.
+- Efeitos com variações: `chamas-apagam1..4`, `multidao-vira1..4`, `vento-mao1..3` (o motor sorteia).
+- Som dos vídeos: `sopro-vela` e `cavaleiro-some` tocam com o próprio áudio; `porta-luz-fecha` toca o áudio seguindo o dedo quando a porta fecha. Os vídeos em loop ficam mudos (o ambiente da página toca por baixo).
+- Em `e06`, a primeira fala de Esmér leva o fundo ao laranjal (`laranjal-lua`), a segunda às mãos de Dolores (`dolores-maos`, do Cap. IV).
+- Todas as mídias pedidas estão no capítulo.
