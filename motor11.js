@@ -87,20 +87,41 @@ async function fundo(nome, video, opts = {}) {
   const chave = nome + '|' + (video || '') + '|' + (opts.arrasto ? 'a' : '');
   if (chave === bgChave) return; bgChave = chave;
   const layer = document.createElement('div'); layer.className = 'bg-layer';
-  const src = await imagemCom(nome);
-  if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio');
+  const troca = () => {
+    if (layer.classList.contains('on') || bgChave !== chave) return;
+    bg.appendChild(layer); requestAnimationFrame(() => layer.classList.add('on'));
+    [...bg.children].filter((c) => c !== layer).forEach((c) => { c.classList.remove('on'); setTimeout(() => c.remove(), 1400); });
+  };
   bgVideo = null;
-  if (video) {
-    const v = document.createElement('video'); v.muted = !(opts.som && Som.ligado); v.volume = .9; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-    v.loop = !opts.arrasto && !opts.umaVez; v.autoplay = !opts.arrasto;
-    v.addEventListener('error', () => { v.remove(); if (opts.semVideo) opts.semVideo(); }, { once: true });
-    v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
-    v.src = MIDIA.video(video); layer.appendChild(v); bgVideo = v;
-    if (opts.depois) v.addEventListener('ended', () => fundo(nome, opts.depois), { once: true });
-    if (opts.som) v.addEventListener('ended', () => { v.muted = true; }, { once: true });
+  if (!video) {
+    const src = await imagemCom(nome);
+    if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio');
+    return troca();
   }
-  bg.appendChild(layer); requestAnimationFrame(() => layer.classList.add('on'));
-  [...bg.children].filter((c) => c !== layer).forEach((c) => { c.classList.remove('on'); setTimeout(() => c.remove(), 1400); });
+  // com vídeo: a tela anterior fica até o primeiro quadro do vídeo existir (sem a imagem piscar antes)
+  const v = document.createElement('video'); v.muted = !(opts.som && Som.ligado); v.volume = .9; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  v.loop = !opts.arrasto && !opts.umaVez; v.autoplay = !opts.arrasto;
+  layer.appendChild(v); bgVideo = v;
+  const reserva = async () => { const src = await imagemCom(nome); if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio'); troca(); };
+  const espera = setTimeout(() => { if (!v.classList.contains('on')) reserva(); }, 4000);
+  v.addEventListener('error', () => { clearTimeout(espera); v.remove(); if (bgVideo === v) bgVideo = null; reserva(); if (opts.semVideo) opts.semVideo(); }, { once: true });
+  v.addEventListener('loadeddata', () => { clearTimeout(espera); v.classList.add('on'); troca(); }, { once: true });
+  v.src = MIDIA.video(video);
+  if (opts.depois) v.addEventListener('ended', () => { if (bgVideo !== v) return; typeof opts.depois === 'string' ? fundo(nome, opts.depois) : fundo(opts.depois.img, null); }, { once: true });
+  if (opts.som) v.addEventListener('ended', () => { v.muted = true; }, { once: true });
+}
+
+// mídia que troca no meio da página, presa a uma linha (pela voz ou pelo começo do texto)
+function midiaDaLinha(p, it) {
+  const lista = (MIDIA.porLinha[p.id] || []);
+  for (const m of lista) {
+    const bate = (m.voz && it.voz === m.voz) || (m.texto && (it.pt || '').startsWith(m.texto));
+    if (!bate || (m.se && !m.se())) continue;
+    if (m.video) fundo(m.img || MIDIA.imgDaPagina(p), m.video, { umaVez: !!m.umaVez, som: !!m.som, depois: m.depois, semVideo: m.semVideo });
+    else fundo(m.img, null);
+    return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------- a vela (a chama de Laura)
@@ -231,6 +252,7 @@ const GESTO = {
     const o = overlay('ov-gesto ov-porta');
     o.innerHTML = `<div class="porta"><i class="f1"></i><i class="f2"></i><b class="luz"></b></div><div class="trilho"><button class="pux" type="button" aria-label="${U('porta')}"></button></div><p class="dica">${U('porta')}</p>`;
     const tri = $('.trilho', o), pux = $('.pux', o), porta = $('.porta', o);
+    if (bgVideo) { o.classList.add('com-video'); document.body.classList.add('porta-video'); const f0 = o.fechar; o.fechar = () => { document.body.classList.remove('porta-video'); f0(); }; }   // com o vídeo da porta, a porta desenhada some: o próprio vídeo é a porta
     let k = 0, meio = false, rangeu = false; const vid = bgVideo;
     let alvoV = 0, rafV = 0;
     const segue = (alvo) => {
@@ -304,12 +326,7 @@ const GESTO = {
     await new Promise((r) => ok.addEventListener('click', r, { once: true }));
     o.fechar(); await sleep(400);
   },
-  async cidade() {
-    const o = overlay('ov-gesto ov-cidade');
-    o.innerHTML = `<canvas></canvas><p class="dica">${U('cidade')}</p>`;
-    await window.JOGOS11.cidade($('canvas', o), Som);
-    o.fechar(); await sleep(400);
-  },
+  async cidade() { await window.JOGOS11.cidade({ Som }); await sleep(400); },
 };
 
 // ---------------------------------------------------------------- a Visão da Mesa
@@ -382,7 +399,7 @@ async function cartao(p) {
   const insc = (LANG === 'en' ? p.inscricaoEn : p.inscricao) || '';
   c.innerHTML = `<p class="parte">${LANG === 'en' ? p.en : p.pt}</p><p class="insc">${[...insc].map((ch) => `<span>${ch}</span>`).join('')}</p>`;
   c.classList.remove('hide'); texto.innerHTML = '';
-  await fundo(p.img, null);
+  await fundo(p.img, p.id === 'parte3' ? 'coluna-volta' : null);
   const sp = [...c.querySelectorAll('.insc span')];
   Som.fala(p.voz);
   for (let k = 0; k < sp.length; k++) { sp[k].classList.add('on'); await sleep(70); }
@@ -395,7 +412,9 @@ async function pagina(p) {
   const gestoPorta = (p.itens || []).some((x) => x.t === 'gesto' && (x.g === 'porta' || x.g === 'abrir'));
   const umaVez = p.id === 'e05';
   let semSopro = false;   // e05: o som do sopro vem do próprio vídeo; se o vídeo faltar, toca o efeito
-  await fundo(MIDIA.imgDaPagina(p), p.video, { arrasto: gestoPorta, umaVez, depois: umaVez ? 'vela-fumaca' : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
+  // o vídeo do começo da página (alguns entram só numa linha: ver MIDIA.porLinha)
+  const vid0 = MIDIA.videoInicial ? MIDIA.videoInicial(p) : p.video;
+  await fundo(MIDIA.imgDaPagina(p), vid0, { arrasto: gestoPorta, umaVez, depois: umaVez ? { img: MIDIA.imgDaPagina(p) } : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
   if (p.id === 'e06') st.f.e06Esmer = 0;
   if (p.zona) Som.zona(p.zona); else if (['d06', 'e05', 'e07'].includes(p.id)) Som.zona(null);
   if (p.id === 'parte4' || p.id === 'd01') st.chamaChegada = st.chamaChegada == null ? st.chama : st.chamaChegada;
@@ -409,10 +428,7 @@ async function pagina(p) {
       mostraLinha(it);
       const ef = CAP11.efeitoLinha(p.id, it); if (ef) mudaChama(ef.d, ef.teto);
       if (p.id === 'e05' && it.voz === 'D43') { st.chama = 0; desenhaVela('desce'); if (semSopro || !bgVideo) Som.sfx('sopro', .9); }
-      if (p.id === 'e05' && st.escolhas.ultima === 'descer' && /^(Ela passa por ele|She walks past him)/.test(it.pt || '')) {
-        // o Cavaleiro se desfaz: o vídeo toca uma vez, com o som dele, e volta para a fumaça
-        fundo(MIDIA.imgDaPagina(p), 'cavaleiro-some', { umaVez: true, depois: 'vela-fumaca', som: true, semVideo: () => Som.sfx('cavaleiro-po', .8) });
-      }
+      midiaDaLinha(p, it);
       if (p.id === 'e06' && it.quem === 'esmer') {
         // a primeira fala de Esmér leva ao laranjal (Cap. II); a segunda, às mãos de Dolores (Cap. IV)
         st.f.e06Esmer = (st.f.e06Esmer || 0) + 1;
@@ -425,7 +441,7 @@ async function pagina(p) {
       if (it.id === 'ultima') return 'ultima';
     } else if (it.t === 'gesto') { await GESTO[it.g](it, fila);
     } else if (it.t === 'jogo') {
-      const r = await window.JOGOS11[it.j]({ noite: it.noite, U, Som, LANG }); st.jogos[it.j + (it.noite || '')] = r;
+      const r = await window.JOGOS11[it.j]({ noite: it.noite, U, Som, LANG, sobreviventes: sobreviventes() }); st.jogos[it.j + (it.noite || '')] = r;
     } else if (it.t === 'visao') { await visao(it, p.id); }
   }
   return null;

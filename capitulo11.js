@@ -82,6 +82,26 @@ const MIDIA = {
     if (p.id === 'a02' && st.olhando) return { gwor: 'vontade-thrym', mehtra: 'vontade-aelith', kelua: 'a02-cadeiras' }[st.olhando] || p.img;
     return p.img;
   },
+  // a página começa com este vídeo (null = começa só com a imagem; o vídeo entra numa linha)
+  videoInicial(p) { return ({ c04: null, d01: null, e01: 'portao-sul' })[p.id] !== undefined ? ({ c04: null, d01: null, e01: 'portao-sul' })[p.id] : p.video; },
+  // trocas de fundo presas a uma linha da página
+  porLinha: {
+    c07: [
+      { texto: 'Em Redom rezam para mim', img: 'menina-janela', video: 'corredor-caminhada' },
+      { voz: 'D28', img: 'jardim-ronda' },
+      { texto: '— Eu quero ser igual', img: 'cavaleiro-sombra' },
+      { voz: 'cav-entre-nos', img: 'maos-empunhadura', video: 'espada-laura' },
+      { voz: 'cav-durma', img: 'menina-dormindo' },
+      { voz: 'D29', img: 'jardim-ronda', video: 'portao-saida', umaVez: true, depois: { img: 'jardim-ronda' } },
+    ],
+    d01: [{ texto: 'Há gente dos dois lados', img: 'd01-portao', video: 'portao-sul' }],
+    e01: [{ voz: 'D39', img: 'e01-praca', video: 'praca-costas' }],
+    e04b: [{ texto: 'Ele desembainha a espada', img: 'e04b-cavaleiro' }],
+    e05: [
+      { texto: 'Ela passa por ele', se: () => st.escolhas.ultima === 'descer', img: 'e05-sopro-cavaleiro', video: 'cavaleiro-some', umaVez: true, som: true, depois: 'vela-fumaca', semVideo: () => Som.sfx('cavaleiro-po', .8) },
+      { voz: 'D44', se: () => st.escolhas.ultima !== 'descer', img: 'e05-sopro-pedra', video: 'vela-fumaca' },
+    ],
+  },
   // vídeos que existem como loop; os de gesto (porta) o motor arrasta pelo dedo
   video: (n) => 'assets/video/' + n + '.mp4',
   zona(z) {

@@ -345,8 +345,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 #### a07 · Levantarás
 *imagem `a07-laura-noite` · som de fundo `vale-noite` · a primeira vontade, sem escolha (ensina o gesto)*
 
-- **Rêghos:** Na Capital há uma chama apagada. É Dolores, a mãe de Laura. Morre três dias depois de a coluna sair pelo portão sul.
-  - *EN:* In the Capital there is a flame gone out. It is Dolores, Laura’s mother. She dies three days after the column leaves by the south gate.
+- **Rêghos:** Na Capital há uma chama apagada. É Dolores, a mãe de Laura. Morre uma semana depois de a coluna sair pelo portão sul.
+  - *EN:* In the Capital there is a flame gone out. It is Dolores, Laura’s mother. She dies a week after the column leaves by the south gate.
 - **Rêghos:** Na costa, em Alvena, há outra. É Markus, o homem que Laura deixa guardando Redom.
   - *EN:* On the coast, in Alvena, there is another. It is Markus, the man Laura leaves guarding Redom.
 - 🎙 `D16` **Rêghos:** Eu sei. Laura não sabe.
@@ -579,7 +579,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 > *EN:* **BY·THE·STEEL·THAT·DOES·NOT·YIELD**
 > 🎙 `J3`
 
-*imagem do cartão: `estrada-volta`*
+*imagem do cartão: `estrada-volta`, com o vídeo `coluna-volta.mp4` por cima*
 
 #### c01 · A tigela · D3
 *imagem `c01-tigela` · som de fundo `estrada-noite`*
@@ -652,7 +652,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* I see it, and I do not turn my eyes away again.
 
 #### c04 · Valeu a pena · D4
-*imagem `c04-soldado` (antes dela, o vídeo `coluna-volta.mp4`) · som de fundo `estrada-dia`*
+*imagem `c04-soldado` a página inteira (o vídeo `coluna-volta.mp4` passou para o cartão da Parte III) · som de fundo `estrada-dia`*
 
 - **Rêghos:** Um soldado sem a mão direita anda ao lado do cavalo dela desde o amanhecer. Demora até o meio-dia para falar.
   - *EN:* A soldier without his right hand has walked beside her horse since dawn. It takes him until noon to speak.
@@ -739,7 +739,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* The night passes. The table shows a girl in a chair.
 
 #### c07 · Memória da linha · Seis anos
-*imagens do Cap. III: `menina-janela`, `cavaleiro-sombra`, `maos-empunhadura`, `jardim-ronda` (trocam com o texto) · som de fundo `quarto-vela` (Cap. III) · cena fixa*
+*imagem `menina-janela` (Cap. III) no começo; trocando com o texto: o vídeo `corredor-caminhada` (o Cavaleiro anda pelo castelo) quando ele desce; `jardim-ronda`; `cavaleiro-sombra` quando ela fala; o vídeo `espada-laura` em “Isso fica entre nós”; `menina-dormindo` em “Durma bem”; o vídeo `portao-saida` no portão · som de fundo `quarto-vela` (Cap. III)*
 
 - 🎙 `D27` **Rêghos:** Laura tem seis anos. A cadeira está virada para a janela. Ela não quer ser rainha, e a chama treme.
   - *EN:* Laura is six years old. The chair is turned to the window. She does not want to be queen, and the flame trembles.
@@ -838,8 +838,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 - 🎙 `D32` **Rêghos:** Vinte e um anos depois, ela ajoelha diante de mim e pede.
   - *EN:* Twenty-one years later, she kneels before me and asks.
-- ↳ *(prece mae)* **Rêghos:** Pede força para a mãe. Ergo a chama de uma vela, para ela ver que é ouvida. É tudo o que eu posso. Dolores tem mais três dias de vida.
-  - *EN:* She asks for strength for her mother. I raise the flame of a candle, so she sees she is heard. It is all I can do. Dolores has three more days to live.
+- ↳ *(prece mae)* **Rêghos:** Pede força para a mãe. Ergo a chama de uma vela, para ela ver que é ouvida. É tudo o que eu posso. Dolores não chega a uma semana depois da partida da coluna.
+  - *EN:* She asks for strength for her mother. I raise the flame of a candle, so she sees she is heard. It is all I can do. Dolores will not live a week past the column's departure.
 - ↳ *(prece perdao)* **Rêghos:** Pede perdão por deixar de rezar. Ponho a mão no ombro esquerdo dela. Ela não se vira.
   - *EN:* She asks forgiveness for no longer praying. I put my hand on her left shoulder. She does not turn.
 - ↳ *(prece grakh)* **Rêghos:** Pede para matar, com a própria mão, o Grakh que mata Simon. Vingança não é minha. Nem uma vela se mexe.
@@ -908,8 +908,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* I didn’t light a candle today. I stood looking at the wick.
 - **Rêghos:** Tobias, na cozinha da casa de Laura.
   - *EN:* Tobias, in the kitchen of Laura’s house.
-- 🕯 **Tobias pensa:** Quando ela chegar, sou eu que vou ter de contar da mãe. Pão, sopa, três ameixas. Primeiro a bandeja. Depois eu conto.
-  - *EN:* When she gets here, I’m the one who’ll have to tell her about her mother. Bread, soup, three plums. First the tray. Then I’ll tell her.
+- 🕯 **Tobias pensa:** Quando ela chegar, sou eu que vou ter de contar da mãe. Pão, sopa, ameixas. Primeiro a bandeja. Depois eu conto.
+  - *EN:* When she gets here, I’m the one who’ll have to tell her about her mother. Bread, soup, plums. First the tray. Then I’ll tell her.
 - **Rêghos:** Um homem, em casa, perto da praça. O filho dele está morto no Último Gole.
   - *EN:* A man, at home, near the square. His son lies dead at the Last Swallow.
 - 🕯 **O pai pensa:** Engraxei as botas velhas do meu filho. Ele foi com as novas.
@@ -929,7 +929,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 *imagem do cartão: `capital-velas`*
 
 #### d01 · O portão sul
-*imagem `d01-portao` (vídeo `portao-sul.mp4`) · som de fundo `capital-calada` · efeito `mil-cabecas` (ver 🔊)*
+*imagem `d01-portao` enquanto Rêghos fala; em “Há gente dos dois lados da rua”, o vídeo `portao-sul.mp4` entra no lugar (o olhar de Laura) · som de fundo `capital-calada` · efeito `mil-cabecas` (ver 🔊)*
 
 - 🎙 `D33` **Rêghos:** Dentro destes muros eu não olho. Eu estou.
   - *EN:* Inside these walls I do not look. I am.
@@ -943,8 +943,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* — First the council, General-Queen. Then home. It’s the law.
 - **Rêghos:** Ele entrega a carta com as duas mãos.
   - *EN:* He hands her the letter with both hands.
-- 💭 **Laura pensa:** O selo é o da minha mãe. Abro com ela.
-  - *EN:* It’s my mother’s seal. I’ll open it with her.
+- 💭 **Laura pensa:** O selo é o da minha mãe. Vou abrir a carta em casa, com ela do meu lado.
+  - *EN:* It’s my mother’s seal. I’ll open the letter at home, with her beside me.
 - **Rêghos:** Esta é a vigésima primeira volta. A rua não conta.
   - *EN:* This is the twenty-first return. The street does not count it.
 
@@ -971,13 +971,13 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* Justine’s chair is empty. The law that lets Laura go to war whenever she chooses is hers, and this table judges it today.
 - ↳ *(consorte null)* **Rêghos:** Justine está na ponta da mesa, com o livro da lei. Escreve. Ela reza para mim toda noite. Eu ouço cada pedido. Atendo poucos.
   - *EN:* Justine is at the end of the table, with the book of law. She writes. She prays to me every night. I hear each request. I answer few.
-- **Rêghos:** Laura começa pelos mortos, companhia por companhia. Os que são meus acendem em volta dela.
-  - *EN:* Laura begins with the dead, company by company. Those who are mine light up around her.
+- **Rêghos:** Laura começa pelos mortos, companhia por companhia. Enquanto ela fala, eu escuto a sala.
+  - *EN:* Laura begins with the dead, company by company. While she speaks, I listen to the room.
 
 **Escolha · Quem eu escuto** *(EN: Whom I hear)* · grava `conselho` · três escutas, para cinco cadeiras, enquanto ela fala
 - **[velho]** “O mais velho.” *(EN: The oldest.)*
-  - 🕯 **O mais velho pensa:** Enterrei três generais desta cadeira. Nenhum trouxe tão pouca gente de volta.
-    - *EN:* I’ve buried three generals from this chair. None brought so few people back.
+  - 🕯 **O mais velho pensa:** Enterrei quatro generais desta cadeira. Nenhum trouxe tão pouca gente de volta.
+    - *EN:* I’ve buried four generals from this chair. None brought so few people back.
 - **[tesoureiro]** “O das contas.” *(EN: The man of accounts.)*
   - 🕯 **O das contas pensa:** Vou ter de pagar soldo a quase duas mil viúvas, até os filhos crescerem.
     - *EN:* I’ll have to pay almost two thousand widows, until the children grow up.
@@ -1076,10 +1076,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 - **Aubert, em voz alta:** — Alvena caiu — diz Aubert, e vira a página. — A Orla soube que os melhores estavam no deserto. Tomaram o molhe, o farol e o Canal das Garças. Reivindicam a costa.
   - *EN:* — Alvena has fallen — says Aubert, and turns the page. — The Shore learned that the best were in the desert. They took the mole, the lighthouse and the Heron Channel. They claim the coast.
-- ↳ *(consorte markus)* **Aubert, em voz alta:** — O Consorte segurou o farol três dias. Está enterrado lá, onde caiu.
-  - *EN:* — The Consort held the lighthouse for three days. He is buried there, where he fell.
-- ↳ *(outros)* **Aubert, em voz alta:** — O marechal Markus segurou o farol três dias. Está enterrado lá, onde caiu.
-  - *EN:* — Marshal Markus held the lighthouse for three days. He is buried there, where he fell.
+- ↳ *(consorte markus)* **Aubert, em voz alta:** — O Consorte segurou o farol cinco dias. Está enterrado lá, onde caiu.
+  - *EN:* — The Consort held the lighthouse for five days. He is buried there, where he fell.
+- ↳ *(outros)* **Aubert, em voz alta:** — O marechal Markus segurou o farol cinco dias. Está enterrado lá, onde caiu.
+  - *EN:* — Marshal Markus held the lighthouse for five days. He is buried there, where he fell.
 - ↳ *(espada deixar)* **Rêghos:** Um soldado põe na mesa uma coisa comprida, embrulhada em pano vermelho. É a espada de Simon.
   - *EN:* A soldier lays something long on the table, wrapped in red cloth. It is Simon’s sword.
 - ↳ *(espada levar)* **Rêghos:** De Markus não volta nada. Nem a espada.
@@ -1092,10 +1092,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* He used to laugh through his nose when I gave a bad order.
 - ↳ *(markus)* 💭 **Laura pensa** *(chama baixa)*: Ele dizia: escolhe o dia do duelo. Eu dizia: na volta. Eu sempre dizia na volta.
   - *EN:* He used to say: pick the day of the duel. I used to say: when I’m back. I always used to say when I’m back.
-- ↳ *(outros)* 💭 **Laura pensa** *(chama alta)*: Deixei o melhor que eu tinha onde eu não ia estar. Três dias, num farol.
-  - *EN:* I left the best I had where I wasn’t going to be. Three days, in a lighthouse.
-- ↳ *(outros)* 💭 **Laura pensa** *(chama média)*: Três dias. Ele ria pelo nariz quando eu dava uma ordem ruim.
-  - *EN:* Three days. He used to laugh through his nose when I gave a bad order.
+- ↳ *(outros)* 💭 **Laura pensa** *(chama alta)*: Deixei o melhor que eu tinha onde eu não ia estar. Cinco dias, num farol.
+  - *EN:* I left the best I had where I wasn’t going to be. Five days, in a lighthouse.
+- ↳ *(outros)* 💭 **Laura pensa** *(chama média)*: Cinco dias. Ele ria pelo nariz quando eu dava uma ordem ruim.
+  - *EN:* Five days. He used to laugh through his nose when I gave a bad order.
 - ↳ *(outros)* 💭 **Laura pensa** *(chama baixa)*: Ele dormia na sala de armas, de botas. Polia a espada do Simon quando achava que eu não via.
   - *EN:* He used to sleep in the armoury with his boots on. He used to polish Simon’s sword when he thought I couldn’t see.
 - ↳ *(faixa baixa, markus)* 🌫 **Outra voz em Laura (é Esmér):** Ele esperava você escolher o dia. Todo ano ele esperava.
@@ -1105,8 +1105,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 **Escolha · A página de Alvena** *(EN: The page of Alvena)* · grava `R2`
 - **[disciplina]** **Disciplina** · “Ficarás nesta sala.” *(EN: Discipline · You shall stay in this room.)* · _chama +1_ · 🎙 `I09`
-  - 💭 **Laura pensa:** Ir agora é ir sozinha. Pergunto quem segura a costa hoje. São três nomes. Escrevo os três. As mãos podem tremer depois.
-    - *EN:* Going now means going alone. I ask who holds the coast today. There are three names. I write all three. My hands can shake later.
+  - 💭 **Laura pensa:** Ir agora é ir sozinha. Pergunto quem segura a costa hoje. São dois nomes. Escrevo os dois. As mãos podem tremer depois.
+    - *EN:* Going now means going alone. I ask who holds the coast today. There are two names. I write both. My hands can shake later.
 - **[coragem]** **Coragem** · “Irás a Alvena.” *(EN: Courage · You shall go to Alvena.)* · _chama −1_ · 🎙 `I09e`
   - 💭 **Laura pensa:** O farol caiu porque eu não estava lá. Desta vez eu vou.
     - *EN:* The lighthouse fell because I wasn’t there. This time I go.
@@ -1125,8 +1125,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* The curtains of House D’Orrose have been closed since the burial.
 - **Rêghos:** Laura entra com a carta ainda fechada na mão.
   - *EN:* Laura comes in with the letter still closed in her hand.
-- **Rêghos:** Tobias está no pé da escada com a bandeja. Pão, embrulhado no guardanapo com o D, sopa, três ameixas.
-  - *EN:* Tobias is at the foot of the stairs with the tray. Bread, wrapped in the napkin with the D, soup, three plums.
+- **Rêghos:** Tobias está no pé da escada com a bandeja. Pão, embrulhado no guardanapo com o D, sopa, ameixas.
+  - *EN:* Tobias is at the foot of the stairs with the tray. Bread, wrapped in the napkin with the D, soup, plums.
 - **Rêghos:** Ele vê a carta. Vê o selo inteiro. A mão da cicatriz aperta a bandeja.
   - *EN:* He sees the letter. He sees the seal unbroken. The scarred hand tightens on the tray.
 - **Tobias, em voz alta:** — A senhora sua mãe, alteza — ele diz para o pão. E não acha o resto.
@@ -1202,8 +1202,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 > No Torneio, você me mandou um bilhete pela irmã da capela. O Cavaleiro ainda não tinha respondido, você precisava de mais um dia. Eu não mandei resposta. Mando agora.
 > *EN: At the Tournament, you sent me a note by the sister from the chapel. The Knight had not answered you yet, you needed one more day. I sent no reply. I am sending it now.*
 >
-> ↳ *(vigilia medo)* Você tinha dito que rezava quando tinha medo. Passei três dias pensando no tamanho do seu medo.
-> *EN: You had told me you prayed when you were afraid. I spent three days thinking of the size of your fear.*
+> ↳ *(vigilia medo)* Você tinha dito que rezava quando tinha medo. Passei a noite inteira pensando no tamanho do seu medo.
+> *EN: You had told me you prayed when you were afraid. I spent the whole night thinking of the size of your fear.*
 >
 > ↳ *(vigilia paz)* Você tinha dito que queria chegar em paz com Ele. Chegou de espada na mão, molhada até os ossos.
 > *EN: You had told me you wanted to come at peace with Him. You came with a sword in your hand, wet to the bone.*
@@ -1319,7 +1319,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 *imagem do cartão: `templo-pedra`*
 
 #### e01 · A praça
-*imagem `e01-praca` (vídeo `praca-costas.mp4`) · som de fundo `praca-muda` · 🔊 `multidao-vira` · gesto*
+*imagem `e01-praca` de reserva; o vídeo `portao-sul.mp4` (a multidão de frente) até o jogo; depois dele, em `D39`, o vídeo `praca-costas.mp4` · som de fundo `praca-muda` · 🔊 `multidao-vira` · jogo da praça*
 
 - **Rêghos:** De manhã, a praça está cheia, da fonte até os degraus do templo. Ninguém grita.
   - *EN:* In the morning the square is full, from the fountain to the temple steps. No one shouts.
@@ -1334,7 +1334,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 - ↳ *(moeda8 pegar)* 💭 **Laura pensa:** A moeda com o meu rosto ainda está no meu bolso, desde o deserto. Nela, o meu queixo está erguido.
   - *EN:* The coin with my face is still in my pocket, from the desert. On it, my chin is up.
 
-**Gesto · Segurar a cidade** *(EN: Hold the city)* · o jogador segura o dedo na multidão. Quem está debaixo dele continua de frente para Laura. Quando o dedo vai para o lado, os que ele soltou se viram. No fim, viram-se também debaixo do dedo. Dura de oito a doze segundos.
+**Gesto · Segurar a cidade** *(EN: Hold the city)* · é um jogo curto, com tela de “como jogar” antes. Laura (um ponto dourado) atravessa a praça de baixo para cima, em doze segundos, e quem ela passa vira as costas. O jogador segura o botão do mouse (ou o dedo) sobre um grupo: quem está debaixo da mão continua de frente. No fim, viram-se também esses.
 
 - 🎙 `D39` **Rêghos:** Eu quero. Redom não quer comigo.
   - *EN:* I will it. Redom does not will it with me.
@@ -1362,8 +1362,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* — On the eve of the Tournament, I asked for courage. It was the only thing I knew how to ask for.
 - ↳ *(Cap. IV, olhar cavaleiro)* **Laura, em voz alta:** — Quando o elmo caiu, eu olhei para você. Chovia no seu rosto também.
   - *EN:* — When the helmet fell, I looked at you. It was raining on your face too.
-- ↳ *(prece mae)* **Laura, em voz alta:** — Pedi pela minha mãe, e esta vela subiu. Ela morreu três dias depois.
-  - *EN:* — I asked for my mother, and this candle rose. She died three days later.
+- ↳ *(prece mae)* **Laura, em voz alta:** — Pedi pela minha mãe, e esta vela subiu. Ela morreu uma semana depois que parti.
+  - *EN:* — I asked for my mother, and this candle rose. She died a week after I left.
 - ↳ *(prece perdao)* **Laura, em voz alta:** — Pedi perdão, e alguém pôs a mão no meu ombro.
   - *EN:* — I asked forgiveness, and someone put a hand on my shoulder.
 - ↳ *(prece grakh)* **Laura, em voz alta:** — Pedi para matar o Grakh que matou o meu irmão, e nem a chama das velas se mexeu. Ele estava no vale quando eu cheguei.
@@ -1383,8 +1383,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 - 🎙 `D41` **Rêghos:** Eu tenho a resposta. Ela não atravessa a pedra.
   - *EN:* I have the answer. It does not pass through stone.
 
-**Escolha · Eu** *(EN: I)* · grava `ultima` · escolhida uma, as outras duas somem da tela. Nenhuma mexe na chama
-- **[ordenar]** **Ordem** · “Ficarás.” *(EN: Order · You shall stay.)* · 🎙 `I13`
+**Escolha · O que eu faço** *(EN: What I do)* · grava `ultima` · escolhida uma, as outras duas somem da tela. Nenhuma mexe na chama
+- **[ordenar]** **Querer que ela fique** · “Ficarás.” *(EN: Will her to stay · You shall stay.)* · 🎙 `I13`
   - **Rêghos:** A palavra acende na pedra. Fica na pedra.
     - *EN:* The word lights in the stone. It stays in the stone.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)*
@@ -1406,36 +1406,50 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* I go down.
 
 #### e04b · O Cavaleiro · *só se `descer`*
-*imagem `e04b-cavaleiro` (vídeo `cavaleiro-parado.mp4`, em loop; os passos entram antes, no escuro, com `passo-armadura`) · som de fundo `templo-noite` · voz do Cavaleiro com o eco de pedra do Cap. III*
+*imagem `e04b-cavaleiro` de reserva; o vídeo `cavaleiro-parado.mp4` em loop, do começo; a imagem `e04b-cavaleiro` entra em “Ele desembainha a espada” · som de fundo `templo-noite` · voz do Cavaleiro com o eco de pedra do Cap. III. As falas dele são as gravações do Cap. III, e as de Laura foram escritas para que cada uma responda à anterior*
 
 - **Rêghos:** Um cavaleiro de armadura gasta entra pela porta do templo. Não sabe quem é. Atrás do altar está a estátua dele, e ele não a reconhece.
   - *EN:* A knight in worn armour comes in through the temple door. He does not know who he is. Behind the altar stands his statue, and he does not recognise it.
 - 🛡 🎙 `cav-laura` **Cavaleiro:** — Laura.
   - *EN:* — Laura.
-- **Laura, em voz alta:** — Você demorou.
-  - *EN:* — You took your time.
+- **Laura, em voz alta:** — Você demorou trinta anos.
+  - *EN:* — You took thirty years.
+- **Laura, em voz alta:** — Dois mil homens morreram gritando por você. Isso é injusto.
+  - *EN:* — Two thousand men died crying out for you. That isn’t fair.
+- 🛡 🎙 `cav-injusto` **Cavaleiro:** — Por que é injusto?
+  - *EN:* — Why isn’t it fair?
+- **Laura, em voz alta:** — Porque eles fizeram tudo o que você me ensinou.
+  - *EN:* — Because they did everything you taught me.
 - 🛡 🎙 `cav-sabe` **Cavaleiro:** — Você sabe o que faz alguém como eu?
   - *EN:* — Do you know what someone like me does?
-- **Laura, em voz alta:** — Combate as injustiças. Você já me disse. Eu tinha seis anos.
-  - *EN:* — Fights injustice. You told me already. I was six.
+- **Laura, em voz alta:** — Sei. Você me disse quando eu tinha seis anos.
+  - *EN:* — I know. You told me when I was six.
+- 🛡 🎙 `cav-injustica` **Cavaleiro:** — Alguém como eu combate as injustiças.
+  - *EN:* — Someone like me fights injustice.
+- **Laura, em voz alta:** — Com essa espada?
+  - *EN:* — With that sword?
 - 🛡 🎙 `cav-coragem` **Cavaleiro:** — Com coragem.
   - *EN:* — With courage.
 - **Rêghos:** Ele diz o que tem. É tudo o que eu ponho nele.
   - *EN:* He says what he has. It is all I put in him.
-- **Laura, em voz alta:** — Levei dois mil homens com coragem. Onde você estava no Último Gole?
-  - *EN:* — I led two thousand men with courage. Where were you at the Last Swallow?
+- **Laura, em voz alta:** — Eu levei coragem para o Último Gole. Onde você estava?
+  - *EN:* — I took courage to the Last Swallow. Where were you?
 - **Rêghos:** Ele procura o Último Gole. Não há Último Gole nele. Há uma menina, uma vela e uma espada.
   - *EN:* He searches for the Last Swallow. There is no Last Swallow in him. There is a girl, a candle and a sword.
-- 🛡 🎙 `cav-injustica` **Cavaleiro:** — Alguém como eu combate as injustiças.
-  - *EN:* — Someone like me fights injustice.
-- **Laura, em voz alta:** — Não foi isso que eu perguntei.
-  - *EN:* — That’s not what I asked.
 - **Rêghos:** Ele desembainha a espada e a estende a ela, pelo cabo. Ela olha para a espada e não pega.
   - *EN:* He draws the sword and holds it out to her, hilt first. She looks at the sword and does not take it.
 - ↳ *(correcoes 3+)* **Rêghos:** Ele ergue a mão para o ombro dela. Ela dá um passo para trás.
   - *EN:* He raises his hand to her shoulder. She takes a step back.
-- **Laura, em voz alta:** — Você disse que era apenas um cavaleiro. Você disse que ficava entre nós. Eu nunca contei a ninguém.
-  - *EN:* — You said you were only a knight. You said it stayed between us. I never told anyone.
+- **Laura, em voz alta:** — Você vai embora de novo?
+  - *EN:* — Are you leaving again?
+- 🛡 🎙 `cav-pouco` **Cavaleiro:** — Só um pouco. Logo preciso ir.
+  - *EN:* — Just a little. I have to leave soon.
+- **Laura, em voz alta:** — Você disse que era apenas um cavaleiro. E que aquilo ficava entre nós.
+  - *EN:* — You said you were only a knight. And that it stayed between us.
+- 🛡 🎙 `cav-entre-nos` **Cavaleiro:** — Isso fica entre nós, Laura.
+  - *EN:* — This stays between us, Laura.
+- **Laura, em voz alta:** — Eu nunca contei a ninguém.
+  - *EN:* — I never told anyone.
 - 🛡 🎙 `cav-dormir` **Cavaleiro:** — Vai conseguir dormir agora?
   - *EN:* — Will you be able to sleep now?
 
@@ -1453,7 +1467,7 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* Laura is still looking at the stone.
 
 #### e05 · A vela
-*imagem `e05-sopro-cavaleiro` (se desceu) ou `e05-sopro-pedra` (se não) · vídeo `sopro-vela.mp4`, que passa para `vela-fumaca.mp4` em loop; se desceu, `cavaleiro-some.mp4` entra na linha em que ele se desfaz, e volta a fumaça · som: tudo cala, só `sopro` · a chama vai a 0, sem game over*
+*imagem `e05-sopro-cavaleiro` ou `e05-sopro-pedra`; o vídeo `sopro-vela.mp4` (com o som dele) abre a página e, quando acaba, dá lugar à imagem `e05-sopro-cavaleiro` (se desceu) ou `e05-sopro-pedra` (se não). Se desceu, `cavaleiro-some.mp4` entra na linha em que ele se desfaz e passa para `vela-fumaca.mp4`; se não desceu, `vela-fumaca.mp4` entra em `D44` · a chama vai a 0, sem game over*
 
 - ↳ *(desceu)* **Rêghos:** Ela sopra a vela diante dele.
   - *EN:* She blows out the candle in front of him.
@@ -1551,20 +1565,14 @@ Nunca dois donos no mesmo quadro.
 
 **Ideia em uma frase:** dois mil homens, e um deus com duas mãos.
 
-**Considerei três caminhos.** A, tocar para reacender as chamas o mais rápido possível: vira reflexo e não diz nada. B, escolher que companhias salvar: vira estratégia, e Rêghos não faz conta. C, **segurar**: só fica aceso o que está debaixo da mão. Fiquei com o C, porque o limite é o assunto.
+**Como funciona (refeito em 21/12, depois do teste no PC)**
+- Tela de “como jogar” antes: cada luz é um soldado; três sombras vão passar, uma de cada vez; o que estiver debaixo das mãos não apaga.
+- **No computador,** as duas mãos andam juntas, lado a lado, seguindo o mouse. Com o botão apertado, elas pousam na mesa e protegem; soltas, só flutuam. **No celular,** cada dedo é uma mão.
+- **As sombras avisam antes**, por escrito no alto da tela e com o lado piscando em vermelho por dois segundos e meio: “A água vem da esquerda.”, “O bronze vem da direita.”, “O Maior cai no meio do vale.” Cada uma vem com o seu som.
+- A chama de Laura fica no meio do vale e não apaga.
+- Dura cerca de 40 segundos. Não há placar.
 
-**Como funciona**
-- O vale visto de cima, com cerca de trezentas chamas (cada uma vale sete homens). Três sombras entram: a onda, o bronze, o Maior. Onde passam, as chamas apagam.
-- No celular, dois dedos. No computador, o mouse é uma mão e a outra fica onde o jogador a deixou com um clique. Cada mão cobre um círculo de umas doze chamas, e o que está embaixo não apaga.
-- **A decisão:** a mão parada protege poucos e sempre. A mão que se move junta as chamas do caminho, que correm para debaixo dela. Quem percebe isso recolhe os espalhados em vez de vigiar um canto.
-- As sombras avisam antes: a água recua, o bronze bate três vezes, o chão escurece.
-- Dura 40 a 50 segundos, em três ondas. Não há derrota, nem placar na tela.
-
-**O resultado não muda a história:** o número de vivos vem do Cap. VIII. Se o jogador segurou mais do que isso, as últimas chamas escapam entre os dedos no fim. Se segurou menos, algumas se levantam sozinhas do chão. O texto diz o número certo. A pontuação escondida guarda quantas ele juntou.
-
-**Tutorial:** uma chama só, tremendo, no começo. “Segure.” Ele segura, ela firma. Solta, ela treme. A primeira sombra só entra depois disso.
-
-**Segunda tentativa:** quem reler pensa “da outra vez fiquei parado; agora vou recolher”.
+**O resultado não muda a história.** No fim, Rêghos abre as mãos, e sobram exatamente as chamas que o Cap. VIII deixou vivas (os sobreviventes, numa chama para cada sete homens), mais a de Laura, que fica maior. Se o jogador segurou mais, as que sobram escapam; se segurou menos, algumas voltam a acender. O texto que vem depois diz o número do Cap. VIII.
 
 ## 2.4 Jogo 2 · A mão e a vela (c02, c06, c09)
 
@@ -1649,12 +1657,12 @@ A partir de `e01`, a chama não desce de 1 até o sopro.
   - *EN:* The Grakh whom Laura struck down was brought back to life by Aheryn, a Lúmae. The Grakh who were left went north.
 
 **A Lei do Portão** · *Costume de campanha* (imagem `codex-lei-portao`)
-- Em Redom, nenhuma notícia de luto é levada a um exército em marcha. As cartas esperam no portão por onde ele saiu e são entregues na volta. A origem é atribuída a uma campanha antiga, em que uma coluna parou três dias para chorar e não viu o inimigo chegar.
-  - *EN:* In Redom, no news of a death is carried to an army on the march. Letters wait at the gate it left by and are handed over on its return. The custom is traced to an old campaign, in which a column stopped for three days to mourn and did not see the enemy come.
+- Em Redom, nenhuma notícia de luto é levada a um exército em marcha. As cartas esperam no portão por onde ele saiu e são entregues na volta. A origem é atribuída a uma campanha antiga, em que uma coluna parou para chorar os seus mortos e não viu o inimigo chegar.
+  - *EN:* In Redom, no news of a death is carried to an army on the march. Letters wait at the gate it left by and are handed over on its return. The custom is traced to an old campaign, in which a column stopped to mourn its dead and did not see the enemy come.
 
 **Alvena** · *Porto da costa* (imagem `codex-alvena`, do Cap. VII, com um parágrafo novo)
-- Tomada de volta pelas casas da Orla enquanto os melhores de Redom marchavam para a Boca Seca. O farol resistiu três dias.
-  - *EN:* Taken back by the houses of the Shore while Redom’s best marched to the Dry Mouth. The lighthouse held for three days.
+- Tomada de volta pelas casas da Orla enquanto os melhores de Redom marchavam para a Boca Seca. O farol resistiu cinco dias.
+  - *EN:* Taken back by the houses of the Shore while Redom’s best marched to the Dry Mouth. The lighthouse held for five days.
 
 **Esmér** · *O luto* (imagem `codex-esmer`; só abre depois de `e06`)
 - Nenhuma das quatro tomou para si o que se sente por quem morreu. O que ficou sem dono se juntou durante eras e um dia começou a andar. Não mente e não ameaça. Faz companhia.

@@ -197,3 +197,10 @@ body[data-pag="e06"] .bg-layer { filter: brightness(.55) saturate(.8); }
 .ln-fala p, .ln-cavaleiro p { text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 14px rgba(0,0,0,.9); }
 .ln.velho { opacity: .55; }
 .ln-laura, .ln-pensa, .ln-esmer { background: linear-gradient(90deg, rgba(14,10,7,.88), rgba(14,10,7,.62)); }
+
+/* porta: com o vídeo, só o trilho embaixo; o fundo é o próprio vídeo */
+.ov-porta.com-video { background: transparent; justify-content: flex-end; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.ov-porta.com-video .porta { display: none; }
+.ov-porta.com-video .dica { text-shadow: 0 1px 4px #000; }
+body.overlay-on .bg-layer video { transition: none; }
+body.porta-video #palco { opacity: 0; transition: opacity .4s; } body.porta-video #bg::after { opacity: .25; } #bg::after { transition: opacity .6s; }
