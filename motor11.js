@@ -23,7 +23,7 @@ const idx = (id) => P.findIndex((p) => p.id === id);
 // ---------------------------------------------------------------- estado
 const novo = (gameOvers = 0) => {
   const c = CAP11.chamaInicial();
-  return { i: 0, chama: c, chamaInicial: c, chamaMin: c, escolhas: {}, f: {}, jogos: {}, gameOvers, olhando: null, sessao: Date.now() + '-' + Math.random().toString(36).slice(2) };
+  return { i: 0, chama: c, chamaInicial: c, chamaMin: c, escolhas: {}, f: {}, jogos: {}, quedas: [], gameOvers, olhando: null, sessao: Date.now() + '-' + Math.random().toString(36).slice(2) };
 };
 const salvar = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} };
 const carregar = () => { try { const j = JSON.parse(localStorage.getItem(SAVE)); return j && j.sessao && j.i < P.length ? j : null; } catch (e) { return null; } };
@@ -406,6 +406,10 @@ async function escolha(it, fila, pag) {
     else Som.tom(180, .4, .03);
     const d = escolhida.chama || 0;
     if (d) { mudaChama(d); aviso(d > 0 ? U('ouve') : U('vacila')); }
+    if (d < 0) {
+      (st.quedas = st.quedas || []).push({ pt: escolhida.pt, en: escolhida.en });
+      if (!st.f.primeiraQueda) { st.f.primeiraQueda = true; mostraLinha(CAP11.primeiraQueda); await toque(); }
+    }
     for (const r of escolhida.resp.filter((x) => vale(x.se) && (!x.chama || x.chama === faixa()))) { mostraLinha(r); await toque(); }
     if (st.chama <= 0 && podeMorrer()) return 'morreu';
   }
@@ -413,8 +417,9 @@ async function escolha(it, fila, pag) {
 }
 
 // ---------------------------------------------------------------- uma página
+const DO_JOGO = /^no jogo, /;   // linha que depende do jogo desta página: só se decide na hora de mostrar
 function filaDa(p) {
-  const f = (p.itens || []).filter((x) => x.t !== 'linha' || (vale(x.se) && (!x.chama || x.chama === faixa())));
+  const f = (p.itens || []).filter((x) => x.t !== 'linha' || DO_JOGO.test(x.se || '') || (vale(x.se) && (!x.chama || x.chama === faixa())));
   if (p.id !== 'e06' && f.some((x) => x.quem === 'esmer')) st.f.esmerVista = true;   // Esmér antes do templo (o Livro 2 lê)
   return f;
 }
@@ -451,6 +456,7 @@ async function pagina(p) {
   while (fila.length) {
     const it = fila.shift();
     if (it.t === 'linha') {
+      if (DO_JOGO.test(it.se || '') && !vale(it.se)) continue;
       mostraLinha(it);
       const ef = CAP11.efeitoLinha(p.id, it); if (ef) mudaChama(ef.d, ef.teto);
       if (p.id === 'e05' && it.voz === 'D43') { st.chama = 0; desenhaVela('desce'); if (semSopro || !bgVideo) Som.sfx('sopro', .9); }
@@ -492,7 +498,10 @@ async function gameOver() {
   const o = overlay('ov-go');
   o.innerHTML = `<p class="go-t">${LANG === 'en' ? 'The flame goes out. I will it, and she wills nothing. I listen, and there is no thought. I no longer feel Laura.' : 'A chama apaga. Quero, e ela não quer nada. Escuto, e não há pensamento. Não sinto mais Laura.'}</p>`;
   Som.zona(null); Som.fala('G1'); await sleep(6500);
-  o.innerHTML += `<p class="go-r">${U('recomeca')}</p><button class="ok" type="button">${U('cont')}</button>` + (st.gameOvers >= 2 ? `<button class="pular" type="button">${U('pular')}</button>` : '');
+  // as últimas vontades dele que baixaram a chama, gravadas na pedra: acendem e esfriam, sem comentário
+  const quedas = (st.quedas || []).slice(-4);
+  if (quedas.length) { o.insertAdjacentHTML('beforeend', `<div class="go-pedra">${quedas.map((q, k) => `<p style="animation-delay:${k * .9}s">${tr(q)}</p>`).join('')}</div>`); await sleep(quedas.length * 900 + 1600); }
+  o.insertAdjacentHTML('beforeend', `<p class="go-r">${U('recomeca')}</p><button class="ok" type="button">${U('cont')}</button>` + (st.gameOvers >= 2 ? `<button class="pular" type="button">${U('pular')}</button>` : ''));
   const escolheu = await new Promise((r) => { $('.ok', o).onclick = () => r('a01'); const pj = $('.pular', o); if (pj) pj.onclick = () => r('a07'); });
   o.fechar(); document.body.classList.remove('fios');
   const go = st.gameOvers; st = novo(go); window.st = st;

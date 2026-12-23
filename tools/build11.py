@@ -37,6 +37,8 @@ COND = {
  'moeda8 pegar': "c8().moeda === 'pegar'", 'Cap. IV, olhar cavaleiro': "c4().olhar === 'cavaleiro'",
  'desceu': "st.escolhas.ultima === 'descer'", 'não desceu': "st.escolhas.ultima !== 'descer'",
  'carta lida': "st.escolhas.carta === 'honra'", 'carta fechada': "st.escolhas.carta !== 'honra'",
+ 'no jogo, as mãos bastaram': "(st.jogos.duasMaos || {}).antes >= 5", 'no jogo, perdeu cedo': "!((st.jogos.duasMaos || {}).antes >= 5)",
+ 'no jogo, tirou a mão': "(st.jogos.vela3 || {}).tirouMao !== false", 'no jogo, a mão caiu': "(st.jogos.vela3 || {}).tirouMao === false",
  'só se justine prometeu': "comJustine() && c8().justine === 'prometeu'", 'só se justine brigou': "comJustine() && c8().justine !== 'prometeu'",
  'só se inocentes (menos a Nymae)': "inocentesHumanos().length > 0",
 }

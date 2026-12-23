@@ -296,6 +296,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 *Depois do jogo:*
 
+- ↳ *(no jogo, as mãos bastaram)* **Rêghos:** Contra um de cada vez, as minhas mãos bastam. Contra os três, não.
+  - *EN:* Against one at a time, my hands are enough. Against the three, they are not.
+- ↳ *(no jogo, perdeu cedo)* **Rêghos:** Perco companhias antes de os três se juntarem.
+  - *EN:* I lose companies before the three even join.
 - **Rêghos:** Abro as mãos. De dois mil, {sobreviventes} ainda queimam.
   - *EN:* I open my hands. Of two thousand, {survivors} still burn.
 - 🎙 `D10` **Rêghos:** Uma queima mais alta que todas. Laura.
@@ -308,6 +312,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 - 🎙 `D11` **Rêghos:** Existe uma hora estreita, e eu a conheço. Dois mil homens gritam pelo Cavaleiro com toda a força que têm, e essa força abre uma porta. Por ela eu desço, no corpo do Cavaleiro.
   - *EN:* There is a narrow hour, and I know it. Two thousand men cry out for the Knight with all the strength they have, and that strength opens a door. Through it I go down, in the body of the Knight.
+- **Rêghos:** No vale, o sol fica preto.
+  - *EN:* In the valley, the sun turns black.
 - **Rêghos:** A porta está aberta.
   - *EN:* The door is open.
 - ↳ *(joseph morreu)* **Rêghos:** Do outro lado dela, a mão do Maior se fecha em Joseph e no cavalo de Joseph.
@@ -449,6 +455,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* The two drink from the same skin, saying nothing. His right hand shakes, and she holds the skin from below.
 - ↳ *(joseph ficou, vinho derramou)* **Joseph, em voz alta:** — É água, alteza.
   - *EN:* — It’s water, Highness.
+- ↳ *(joseph ficou, vinho derramou)* **Rêghos:** Laura bebe até o fim e devolve a tigela.
+  - *EN:* Laura drinks it all and hands back the bowl.
 - ↳ *(joseph morreu)* **Rêghos:** Joseph não está entre os que voltam. Laura conta os que entram, e continua contando depois do último.
   - *EN:* Joseph is not among those who return. Laura counts the men coming in, and goes on counting after the last one.
 - 💭 **Laura pensa:** Minha mãe conta cada volta minha da guerra. Na Capital, ela vai contar vinte e uma.
@@ -817,8 +825,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 *Depois do jogo:*
 
-- **Rêghos:** Tiro a mão. A chama se levanta.
+- ↳ *(no jogo, tirou a mão)* **Rêghos:** Tiro a mão. A chama se levanta.
   - *EN:* I take my hand away. The flame stands up.
+- ↳ *(no jogo, a mão caiu)* **Rêghos:** A mão pesa e cai da mesa. Não fui eu que tirei. A chama se levanta.
+  - *EN:* The hand grows heavy and falls from the table. I did not take it away. The flame stands up.
 
 #### c10 · Memória da linha · O Torneio e o templo
 *imagens que já existem: `porta-entreaberta` (Cap. III), depois `quarto-cadeira` (Cap. IV) quando ela senta, e `a06-templo` (Cap. VIII) na segunda metade · som de fundo `memoria`*
@@ -1017,6 +1027,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* — Bronze men, who don’t bleed, and who take three steps and stop. A Nymae who raised the water of the well against the Third. And, in the eclipse, a Grakh the size of a tower.
   - **Aubert, em voz alta:** — Eu vi a Orla toda ter medo daquela Nymae, General-Rainha. Está no meu relatório.
     - *EN:* — I saw the whole Shore afraid of that Nymae, General-Queen. It is in my report.
+  - **Rêghos:** O mais velho olha para Aubert, e depois para Laura. Ninguém na mesa ri.
+    - *EN:* The oldest looks at Aubert, and then at Laura. No one at the table laughs.
   - **Rêghos:** Aubert escreve. Antes da noite, Redom toda repete o que ela disse, cada casa do seu jeito.
     - *EN:* Aubert writes. Before nightfall, all of Redom is repeating what she said, each house in its own way.
 - **[forca]** **Força** · “Darás só os números.” *(EN: Strength · You shall give only the numbers.)* · _chama −1_ · 🎙 `I15e`
@@ -1114,6 +1126,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* — I’m going to Alvena. Tomorrow.
   - **O mais velho, em voz alta:** — Com quem, General-Rainha?
     - *EN:* — With whom, General-Queen?
+  - **Rêghos:** Laura olha em volta da mesa. Ninguém levanta os olhos. Ela sai.
+    - *EN:* Laura looks around the table. No one raises their eyes. She leaves.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)* · _chama 0_
   - 💭 **Laura pensa:** Enrolo o mapa da costa e levo comigo para casa. O Aubert me vê sair com ele e fecha o caderno.
     - *EN:* I roll up the map of the coast and take it home with me. Aubert watches me leave with it and closes his notebook.
@@ -1131,6 +1145,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* He sees the letter. He sees the seal unbroken. The scarred hand tightens on the tray.
 - **Tobias, em voz alta:** — A senhora sua mãe, alteza — ele diz para o pão. E não acha o resto.
   - *EN:* — Your lady mother, Highness — he says to the bread. And he can’t find the rest.
+- **Rêghos:** Laura não espera. Já está com o pé no primeiro degrau.
+  - *EN:* Laura does not wait. Her foot is already on the first step.
 
 **Gesto · Subir** *(EN: Climb)* · quatro toques. A cada degrau, um pensamento. Não dá para voltar.
 
@@ -1287,9 +1303,13 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 - **[olhar]** “Olhar.” *(EN: Look.)*
   - **Rêghos:** Olho. Entre os meus valores não há nome para isto.
     - *EN:* I look. Among my values there is no name for this.
+  - **Rêghos:** Quando clareia, as duas ainda estão no mesmo banco.
+    - *EN:* When it grows light, the two are still on the same pew.
 - **[desviar]** “Desviar os olhos.” *(EN: Turn my eyes away.)*
   - **Rêghos:** Viro o rosto de pedra para a parede. O calor chega do mesmo jeito.
     - *EN:* I turn my stone face to the wall. The warmth arrives all the same.
+  - **Rêghos:** Quando clareia, as duas ainda estão no mesmo banco.
+    - *EN:* When it grows light, the two are still on the same pew.
 - ↳ *(justine brigou)* **Rêghos:** Justine está no último banco da capela da Juíza. Vê Laura na porta e termina a linha que está escrevendo.
   - *EN:* Justine is in the last pew of the Judge’s chapel. She sees Laura at the door and finishes the line she is writing.
 - ↳ *(justine brigou)* **Justine, em voz alta:** — Fui ao enterro da sua mãe, Lâmina. Fiquei no lugar que era seu.
@@ -1303,6 +1323,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* — Forgive me, Justine.
   - **Justine, em voz alta:** — Fecha a porta quando sair. O vento apaga a vela.
     - *EN:* — Close the door when you go. The draught puts out the candle.
+  - **Rêghos:** Laura encosta a porta devagar, e a vela não apaga.
+    - *EN:* Laura closes the door slowly, and the candle does not go out.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)*
   - **Rêghos:** Laura fica na porta. A pena continua andando. Laura vai.
     - *EN:* Laura stays at the door. The quill keeps moving. Laura goes.

@@ -41,6 +41,8 @@ const CAP11 = {
   },
   // golpes (d03, d04, d06): a chama perde uma parte do que tem
   golpe(p) { const g = p.golpe; if (!g) return 0; return consorte() === 'markus' ? g[1] : g[0]; },
+  // na primeira vez que uma escolha baixa a chama
+  primeiraQueda: { t: 'linha', quem: 'reghos', pt: 'Quero, e a chama dela desce.', en: 'I will it, and her flame sinks.' },
   // a partir da praça, a chama não desce de 1 até o sopro
   semGameOverDesde: 'e01',
 };
@@ -170,6 +172,8 @@ function telaFinal(lang) {
     : L('Dolores contou a vigésima primeira volta. Laura não abriu a carta. Tobias guardou.', 'Dolores counted the twenty-first return. Laura did not open the letter. Tobias kept it.'));
   if (c8().espada === 'deixar') n.push(L('A espada de Simon voltou de Alvena embrulhada.', 'Simon’s sword came back from Alvena wrapped in cloth.'));
   n.push({ mae: L('A vela que subiu no templo foi Rêghos.', 'The candle that rose in the temple was Rêghos.'), perdao: L('A mão no ombro foi Rêghos.', 'The hand on her shoulder was Rêghos.'), grakh: L('Laura pediu para matar o Grakh, e Rêghos não se mexeu.', 'Laura asked to kill the Grakh, and Rêghos did not move.') }[prece()]);
+  const calou = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'relato', 'R1', 'R2', 'R3', 'carta'].filter((k) => e[k] === 'calar').length;
+  if (calou >= 9) n.push(L('Rêghos quase sempre retirou a mão. Laura voltou para casa decidindo sozinha.', 'Rêghos nearly always withdrew his hand. Laura came home deciding for herself.'));
   const dela = ['livre1', 'livre2', 'livre3'].filter((k) => e[k] === 'dela').length;
   n.push(dela >= 2 ? L('Rêghos acha que foi Laura quem quis a espada e o Torneio.', 'Rêghos believes it was Laura who wanted the sword and the Tournament.')
     : L('Rêghos acha que foi ele quem quis a espada e o Torneio.', 'Rêghos believes it was he who wanted the sword and the Tournament.'));
