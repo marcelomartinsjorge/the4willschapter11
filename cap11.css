@@ -204,3 +204,69 @@ body[data-pag="e06"] .bg-layer { filter: brightness(.55) saturate(.8); }
 .ov-porta.com-video .dica { text-shadow: 0 1px 4px #000; }
 body.overlay-on .bg-layer video { transition: none; }
 body.porta-video #palco { opacity: 0; transition: opacity .4s; } body.porta-video #bg::after { opacity: .25; } #bg::after { transition: opacity .6s; }
+
+/* ==========================================================================
+   Celular e telas baixas (22/12/2026). O texto não muda; muda onde ele fica.
+   ========================================================================== */
+.bg-layer { background-position: var(--foco, 50%) 50%; } .bg-layer video { object-position: var(--foco, 50%) 50%; }
+#palco { height: 100vh; height: 100dvh; bottom: auto; }
+#texto { min-height: 0; flex: 0 1 auto; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; } #texto::-webkit-scrollbar { display: none; }
+#texto > * { flex: none; } #escolha { flex: none; }
+body.escolhendo #acao { display: none; }
+#botoes button { position: relative; } #botoes button::after { content: ''; position: absolute; inset: -5px; }   /* 48 px de toque sem crescer o desenho */
+#bProx, .ok, .mg-intro button, #bDeNovo, .pular, #capa button { min-height: 48px; }
+.flama::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.mao, .pux, .g-sobe, .g-maos, .pedra .frase { -webkit-touch-callout: none; } .mg { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ov-carta .papel { min-height: min(260px, 44vh); }
+.ov-visao { background: linear-gradient(rgba(4,3,3,.6), rgba(2,2,3,.8) 60%, rgba(2,2,3,.985) 82%); }
+#cxFechar { width: 48px; height: 48px; right: 2px; top: 2px; } #cxLista button { min-height: 48px; }
+
+/* em pé: a imagem fica numa faixa em cima, com o assunto no quadro; o texto, embaixo */
+@media (max-width: 900px) and (orientation: portrait) {
+  .bg-layer { bottom: auto; height: 47vh; height: 47dvh; filter: brightness(.9) saturate(.95); }
+  body[data-pag="e06"] .bg-layer { filter: brightness(.8) saturate(.85); }
+  #bg::after { background: linear-gradient(to bottom, rgba(4,3,3,.55) 0, rgba(4,3,3,0) 13%, rgba(4,3,3,0) 32%, #050405 47%); }
+  #vinheta { background: none; } body.fios #vinheta { background: none; }
+  #palco { padding: 45vh 18px calc(14px + env(safe-area-inset-bottom)); padding-top: 45dvh; }
+  #texto { max-height: none; mask-image: linear-gradient(to bottom, transparent 0, #000 22px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+  #acao { margin-top: 10px; min-height: 48px; }
+  #escolha { gap: 8px; margin-top: 8px; } .op { padding: 8px 14px; min-height: 48px; justify-content: center; }
+  #escolha.curtas { display: grid; grid-template-columns: 1fr 1fr; } #escolha.curtas .esc-tit { grid-column: 1 / -1; } #escolha.curtas .op:last-child:nth-child(even) { grid-column: 1 / -1; }
+  #cartao { justify-content: flex-start; padding-top: 52vh; }
+  .ov-porta.com-video { padding-bottom: calc(18vh + env(safe-area-inset-bottom)); }
+  .ov-subir { padding-top: 0; justify-content: flex-start; background: linear-gradient(transparent 0, rgba(3,3,4,.2) 40%); padding-top: 12vh; }
+}
+/* deitado: a imagem numa metade, o texto na outra */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bg-layer { width: 50%; right: auto; filter: brightness(.88) saturate(.95); } body.lado-e .bg-layer { left: 50%; right: 0; }
+  #bg::after { background: linear-gradient(to right, transparent 38%, #050405 50%); } body.lado-e #bg::after { background: linear-gradient(to left, transparent 38%, #050405 50%); }
+  #vinheta { background: none; } body.fios #vinheta { background: none; }
+  #palco { width: 50%; left: 50%; right: auto; padding: 54px 16px calc(10px + env(safe-area-inset-bottom)); } body.lado-e #palco { left: 0; padding-left: calc(16px + env(safe-area-inset-left)); }
+  #hud { padding: 6px 12px 4px; } #vela { width: 24px; height: 46px; }
+  body.lado-e #botoes { margin-left: auto; }
+  #texto { max-height: none; gap: 8px; mask-image: linear-gradient(to bottom, transparent 0, #000 16px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px); } .ln-reghos p { font-size: 15px; } .ln-laura p, .ln-pensa p, .ln-esmer p, .ln-fala p, .ln-cavaleiro p { font-size: 17px; line-height: 1.3; }
+  .ln-laura, .ln-pensa, .ln-esmer { padding: 6px 12px; }
+  #acao { margin-top: 6px; min-height: 48px; }
+  #escolha { gap: 6px; margin-top: 6px; } .esc-tit { margin: 0; } .op { padding: 4px 12px; min-height: 48px; justify-content: center; gap: 0; } .op .frase { font-size: 16px; } .op .vir { font-size: 10px; }
+  #escolha.curtas { display: grid; grid-template-columns: 1fr 1fr; } #escolha.curtas .esc-tit { grid-column: 1 / -1; } #escolha.curtas .op:last-child:nth-child(even) { grid-column: 1 / -1; }
+  #cartao .insc { font-size: 24px; }
+  .mg-intro { gap: 8px; padding: 10px 24px; } .mg-intro p { font-size: 17px; } .mg-intro p.fino { font-size: 15px; } .mg-intro button { margin-top: 6px; }
+  .ov-subir { justify-content: center; padding: 0; } .ov-carta .papel { max-height: 58vh; padding: 16px 22px; } .ov-carta { gap: 8px; }
+  .ov-visao .dica { top: 60px; } .ov-visao .ok { bottom: 12px; } .cartao-chama { bottom: 66px; }
+  .cx-in { max-height: 94vh; } #cxImg { height: 130px; }
+}
+
+/* aprovado em 22/12 */
+@media (min-width: 1000px) and (min-height: 501px) {   /* M1: no computador, o texto sai de cima do personagem */
+  body #palco { width: min(620px, 46vw); left: auto; right: 4vw; padding-left: 0; padding-right: 0; } body.lado-e #palco { right: auto; left: 4vw; }
+  body .bg-layer { filter: brightness(.85) saturate(.95); } body #vinheta { background: none; }
+  body #bg::after { background: linear-gradient(to left, rgba(4,3,3,.93) 0, rgba(4,3,3,.86) 36%, rgba(4,3,3,.12) 62%, transparent); } body.lado-e #bg::after { background: linear-gradient(to right, rgba(4,3,3,.93) 0, rgba(4,3,3,.86) 36%, rgba(4,3,3,.12) 62%, transparent); }
+  .bg-layer.meio { transform: translateX(-17vw); }
+  body #cartao { background: rgba(4,3,3,.45); }
+}
+/* M2: a escada é a da imagem; cada degrau aproxima o alto dela */
+body .ov-subir .degraus { display: none; } body .bg-layer { transition: opacity 1.4s ease, transform 1.1s ease-in-out; }
+body[data-degrau] .bg-layer.on { transform-origin: 68% 22%; transform: scale(calc(1 + .16 * var(--deg, 0))); } body .ov-subir { background: none; }
+#t11 { position: fixed; left: 0; top: 44%; z-index: 300; font-family: var(--ui); } #t11b { font-size: 11px; background: #6b4a16; color: #fff; border: 0; border-radius: 0 8px 8px 0; opacity: .75; writing-mode: vertical-rl; padding: 12px 6px; }
+#t11m { position: absolute; left: 28px; top: -230px; width: 240px; max-height: 80vh; overflow: auto; padding: 8px; background: #0f0c08; border: 1px solid #6b4a16; display: grid; gap: 5px; } #t11m[hidden] { display: none; } #t11m button { padding: 11px; text-align: left; background: #241b10; color: #fff; border: 0; font-size: 14px; }
+@media (max-height: 500px) { #t11m { top: -150px; max-height: 92vh; } }

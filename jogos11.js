@@ -1,244 +1,224 @@
 /* ==========================================================================
-   Minijogos do Capítulo XI. Todos começam com uma tela de "como jogar" e só
-   rodam depois de um toque. Nenhum mostra placar: o resultado fica guardado.
+   Capítulo XI · os minijogos.
+   Uma língua só nos quatro: luz é gente, a mão de pedra fica entre a luz e o que vem.
+   1 Duas mãos  · um contra um, as duas mãos bastam. Os três juntos, não.   (a03: "Um contra um, nenhum dos três me alcança.")
+   2 A vela     · 1ª noite: proteger custa ar. 2ª: nem todo vento é ruim. 3ª: tirar a mão.
+   3 A praça    · a mão dele é do tamanho de quem ainda vive pelo que é dele. (codex: "Quanto mais gente vive pelo que é delas…")
    ========================================================================== */
 (() => {
 'use strict';
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const VEL = () => window.__RAPIDO || 1;   // só para testes: acelera o tempo dos jogos
-const TXT = {
-  pt: {
-    duas: ['Duas mãos', 'Cada luz é um dos seus soldados no vale. Três sombras vão passar, uma de cada vez, e apagam o que tocam. O que estiver debaixo das suas mãos não apaga.', 'No computador, as duas mãos seguem o mouse: segure o botão para pousá-las. No celular, cada dedo é uma mão. Antes de cada sombra, o lado de onde ela vem pisca em vermelho.'],
-    vela: { 1: ['A primeira noite', 'Arraste a mão de pedra em volta da vela. Ponha a mão entre o vento e a chama.', 'As linhas de areia mostram de onde o vento vem. A chama também precisa de ar: não deixe a mão colada nela.'],
-      2: ['A segunda noite', 'O vento vem dos dois lados.', ''], 3: ['A terceira noite', 'Não há vento.', ''] },
-    comecar: 'Começar',
-  },
-  en: {
-    duas: ['Two hands', 'Each light is one of your soldiers in the valley. Three shadows will pass, one at a time, and put out what they touch. What lies under your hands does not go out.', 'On a computer, both hands follow the mouse: hold the button to lay them down. On a phone, each finger is a hand. Before each shadow, the side it comes from flashes red.'],
-    vela: { 1: ['The first night', 'Drag the stone hand around the candle. Put the hand between the wind and the flame.', 'Lines of sand show where the wind comes from. The flame needs air too: don’t keep the hand pressed against it.'],
-      2: ['The second night', 'The wind comes from both sides.', ''], 3: ['The third night', 'There is no wind.', ''] },
-    comecar: 'Begin',
-  },
-};
-const MAO_IMG = new Image(); MAO_IMG.src = 'assets/images/mao-pedra.png';
-const MAO_H = () => Math.min(170, innerHeight * .26);   // altura da mão de pedra na tela
-const L = () => { try { return localStorage.getItem('livro_lang') === 'en' ? 'en' : 'pt'; } catch (e) { return 'pt'; } };
+// o relógio para com a aba escondida (ligação, troca de app, tela bloqueada) e volta de onde parou
+(() => {
+  const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window); let fora = 0, desde = null;
+  performance.now = () => (desde == null ? real() : desde) - fora;
+  window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (desde == null) desde = real(); } else if (desde != null) { fora += real() - desde; desde = null; } });
+})();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), VEL = () => window.__RAPIDO || 1;
+const PT = () => { try { return localStorage.getItem('livro_lang') === 'pt'; } catch (e) { return false; } };
+const T = (a, b) => (PT() ? a : b), TOQUE = matchMedia('(pointer: coarse)').matches, REDUZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IMG = (n, png) => { const i = new Image(); const p = matchMedia('(max-width: 900px), (max-height: 500px)').matches; i.onerror = () => { i.onerror = null; i.src = 'assets/images/' + n + '.jpg'; }; i.src = png ? 'assets/images/' + n + '.png' : p ? 'assets/images/m/' + n + '.webp' : 'assets/images/' + n + '.jpg'; return i; };
+const MAO = IMG('mao-pedra', 1), VALE = IMG('vale-velas'), VELA = IMG('c02-mao-vela'), PEDRA = IMG('visao-mesa');
+const ROSTO = { mad: new Image(), maior: new Image() }; ROSTO.mad.src = 'assets/images/rosto-madrinha.webp'; ROSTO.maior.src = 'assets/images/rosto-maior.webp';
+const ok = (i) => i.complete && i.naturalWidth;
 
-function tela(cls) {
-  const o = document.createElement('div'); o.className = 'mg ' + (cls || ''); document.body.appendChild(o);
-  document.body.classList.add('mg-on', 'overlay-on');
-  const cv = document.createElement('canvas'); o.appendChild(cv);
-  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; cv.getContext('2d').setTransform(d, 0, 0, d, 0, 0); };
-  fit(); addEventListener('resize', fit);
-  o.fechar = () => { removeEventListener('resize', fit); document.body.classList.remove('mg-on', 'overlay-on'); o.classList.add('out'); setTimeout(() => o.remove(), 600); };
-  return { o, cv, cx: cv.getContext('2d') };
+// ---- a tela, o laço e o que os quatro têm em comum
+function abre(cls) {
+  const o = document.createElement('div'); o.className = 'mg n11 ' + cls; document.body.appendChild(o); document.body.classList.add('mg-on', 'overlay-on');
+  const cv = document.createElement('canvas'); o.appendChild(cv); const g = { o, cv, cx: cv.getContext('2d'), W: 0, H: 0, vivo: true };
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, TOQUE ? 1.5 : 2); g.W = innerWidth; g.H = innerHeight; cv.width = g.W * d; cv.height = g.H * d; cv.style.width = g.W + 'px'; cv.style.height = g.H + 'px'; g.cx.setTransform(d, 0, 0, d, 0, 0); g.aoMudar && g.aoMudar(); };
+  fit(); addEventListener('resize', fit); g.fit = fit;
+  g.fecha = () => { g.vivo = false; removeEventListener('resize', fit); document.body.classList.remove('mg-on', 'overlay-on'); o.classList.add('out'); setTimeout(() => o.remove(), 600); };
+  // o relógio soma pedaços curtos: se o quadro atrasa ou a aba some, o jogo espera
+  g.laco = (f) => new Promise((res) => { let ult = null; const p = (n) => { if (!g.vivo) return; const dt = ult == null ? 0 : Math.min(.05, (n - ult) / 1000) * VEL(); ult = n; const r = f(dt); if (r !== undefined) return res(r); requestAnimationFrame(p); }; requestAnimationFrame(p); });
+  window.__J11 = g; return g;
 }
-function intro(o, t) {
-  return new Promise((res) => {
-    const d = document.createElement('div'); d.className = 'mg-intro';
-    d.innerHTML = `<h3>${t[0]}</h3><p>${t[1]}</p>${t[2] ? `<p class="fino">${t[2]}</p>` : ''}<button type="button">${TXT[L()].comecar}</button>`;
-    o.appendChild(d); d.querySelector('button').onclick = () => { d.remove(); res(); };
-  });
+function intro(g, tit, linhas) {
+  return new Promise((res) => { const d = document.createElement('div'); d.className = 'mg-intro'; d.innerHTML = `<h3>${tit}</h3>${linhas.map((l) => `<p>${l}</p>`).join('')}<button type="button">${T('Começar', 'Begin')}</button>`; g.o.appendChild(d); d.querySelector('button').onclick = () => { d.remove(); res(); }; });
 }
-function chamaPeq(cx, x, y, r, a, azul) {
-  const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.4);
-  g.addColorStop(0, azul ? `rgba(220,235,255,${a})` : `rgba(255,240,200,${a})`);
-  g.addColorStop(.35, azul ? `rgba(90,140,255,${a * .7})` : `rgba(255,170,70,${a * .7})`);
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.4, 0, 6.283); cx.fill();
+function fundo(g, img, escuro) {
+  const { cx, W, H } = g; cx.fillStyle = '#050406'; cx.fillRect(0, 0, W, H);
+  if (ok(img)) { const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; cx.globalAlpha = 1 - escuro; cx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); cx.globalAlpha = 1; }
 }
+// a luz é desenhada uma vez e carimbada: 150 chamas num celular simples não podem criar 150 gradientes por quadro
+const CAR = {}; function carimbo(c) { if (CAR[c]) return CAR[c]; const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); const K = { ouro: ['255,244,214', '255,176,76', '220,80,20'], azul: ['230,240,255', '100,150,255', '30,60,170'], brasa: ['150,96,70', '90,50,36', '40,20,16'] }[c]; r.addColorStop(0, `rgba(${K[0]},1)`); r.addColorStop(.28, `rgba(${K[1]},.75)`); r.addColorStop(1, `rgba(${K[2]},0)`); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return (CAR[c] = s); }
+const luz = (cx, x, y, r, a, c = 'ouro') => { if (a <= .01) return; cx.globalAlpha = Math.min(1, a); cx.drawImage(carimbo(c), x - r, y - r, r * 2, r * 2); cx.globalAlpha = 1; };
+function maoDe(cx, x, y, h, rot, a, espelha) { if (!ok(MAO)) { luz(cx, x, y, h * .4, .5); return; } const w = h * MAO.naturalWidth / MAO.naturalHeight; cx.save(); cx.globalAlpha = a; cx.translate(x, y); cx.rotate(rot); if (espelha) cx.scale(-1, 1); cx.drawImage(MAO, -w / 2, -h / 2, w, h); cx.restore(); }
+function fala(g, t, a = 1, y = .1) { if (!t) return; const { cx, W, H } = g; cx.save(); cx.globalAlpha = clamp(a, 0, 1); let f = clamp(W * .026, 17, 27); cx.font = `600 ${f}px Cinzel, Georgia, serif`; while (cx.measureText(t).width > W - 36 && f > 12) { f--; cx.font = `600 ${f}px Cinzel, Georgia, serif`; } cx.textAlign = 'center'; cx.fillStyle = '#fbf3e2'; cx.shadowColor = '#000'; cx.shadowBlur = 12; cx.fillText(t, W / 2, H * y + 14); cx.restore(); }
 
-// ---------------------------------------------------------------- Jogo 1 · Duas mãos (a04)
-// Três sombras atravessam o vale, uma de cada vez, sempre avisadas antes. O que está debaixo das mãos
-// não apaga. O resultado NÃO muda a história: no fim sobram as chamas que o Cap. VIII deixou vivas.
+// ==================================================================== 1 · DUAS MÃOS (a04)
+// Seis companhias e Laura no meio. A mão fica onde o jogador a deixa.
+//   a água:   as chamas estremecem, param de estremecer, e só então ela bate (Kélua esconde: é preciso lembrar)
+//   o bronze: três passos e um silêncio; no silêncio ele escolhe para onde vai. No fim, o silêncio não vem (Cap. VIII)
+//   os três:  mais alvos do que mãos. Quem fica debaixo delas é escolha do jogador; quantos ficam, o Cap. VIII já decidiu.
 async function duasMaos({ Som, sobreviventes = 40 }) {
-  const { o, cx } = tela('mg-duas');
-  await intro(o, TXT[L()].duas);
-  const W = () => innerWidth, H = () => innerHeight, pt = L() === 'pt';
-  const ch = [];
-  for (let k = 0; k < 300; k++) ch.push({ x: .1 + Math.random() * .8, y: .3 + Math.random() * .58, vivo: 1, ph: Math.random() * 6 });
-  ch[0].x = .5; ch[0].y = .62; ch[0].laura = true;
-  const R = () => Math.min(W(), H()) * .12;
-  // mãos: no computador, as duas andam juntas com o mouse e protegem com o botão apertado;
-  // no celular, cada dedo é uma mão
-  const maos = [{ x: .42, y: .6, desce: false }, { x: .58, y: .6, desce: false }];
-  const toques = new Map(); let mouseX = .5, mouseY = .6, apertado = false, jaApertou = false;
-  const poeMouse = () => { const g = R() * 1.15 / W(); maos[0].x = mouseX - g; maos[1].x = mouseX + g; maos[0].y = maos[1].y = mouseY; maos[0].desce = maos[1].desce = apertado; };
-  o.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') { apertado = jaApertou = true; mouseX = e.clientX / W(); mouseY = e.clientY / H(); poeMouse(); return; }
-    toques.set(e.pointerId, [e.clientX / W(), e.clientY / H()]); jaApertou = true; atualizaToques();
+  const g = abre('mg-duas-n'), cx = g.cx;
+  await intro(g, T('Duas mãos', 'Two hands'), [
+    T('Cada grupo de luzes é uma companhia sua, no vale.', 'Each cluster of lights is one of your companies, in the valley.'),
+    T('O que está debaixo de uma mão não apaga. A mão fica onde você a deixa.', 'What lies under a hand does not go out. The hand stays where you leave it.'),
+    TOQUE ? T('Toque num grupo, ou arraste a mão até ele.', 'Tap a cluster, or drag a hand to it.') : T('Clique num grupo, ou arraste a mão até ele.', 'Click a cluster, or drag a hand to it.')]);
+  const LUG = [[.2, .3], [.2, .72], [.5, .2], [.5, .84], [.8, .3], [.8, .72], [.5, .52]], F = TOQUE ? 1.3 : 1;
+  const G = LUG.map(([x, y], k) => ({ k, x, y, laura: k === 6, vivo: 1, treme: 0, ch: Array.from({ length: 20 }, (_, j) => { const a = j * 2.4, r = Math.sqrt(j / 20); return { x: Math.cos(a) * r, y: Math.sin(a) * r, v: 1, f: Math.random() * 6 }; }) }));
+  G[6].ch[0].laura = true; let X, Y, R, RG; const mede = () => { const m = 70, alt = g.H - m - 30; X = (x) => g.W * (.06 + .88 * x); Y = (y) => m + alt * (.04 + .92 * y); RG = Math.min(g.W * .115, alt * .125, 78); R = RG * 1.3; }; g.aoMudar = mede; mede();
+  const maos = [{ x: .36, y: .52, tx: .36, ty: .52, p: null, r: 1 }, { x: .64, y: .52, tx: .64, ty: .52, p: null, r: 1 }];
+  const dist = (m, c, alvo) => Math.hypot(X(alvo ? m.tx : m.x) - X(c.x), Y(alvo ? m.ty : m.y) - Y(c.y)), sob = (c) => maos.some((m) => dist(m, c) < R * .62);
+  const pos = (e) => [(e.clientX / g.W - .06) / .88, ((e.clientY - 70) / (g.H - 100) - .04) / .92];
+  let mexeu = 0; const est = { fase: 'agua', alvos: [], G, maos, salvos: 0, perdidos: 0, X, Y, R: () => R };
+  g.cv.addEventListener('pointerdown', (e) => {
+    mexeu++; const [x, y] = pos(e), px = e.clientX, py = e.clientY;
+    let m = maos.filter((q) => q.p == null && Math.hypot(X(q.tx) - px, Y(q.ty) - py) < R).sort((a, b) => Math.hypot(X(a.tx) - px, Y(a.ty) - py) - Math.hypot(X(b.tx) - px, Y(b.ty) - py))[0];
+    const c = G.filter((q) => q.vivo > 0).map((q) => [Math.hypot(X(q.x) - px, Y(q.y) - py), q]).sort((a, b) => a[0] - b[0])[0];
+    if (m) { m.p = e.pointerId; m.dx = m.tx - x; m.dy = m.ty - y; m.andou = 0; try { g.cv.setPointerCapture(e.pointerId); } catch (x) {} return; }
+    // toque num grupo: vai a mão que não está segurando nada em perigo; no empate, a mais perto
+    const livre = maos.filter((q) => q.p == null); if (!livre.length) return;
+    const peso = (q) => (G.some((z) => z.vivo > 0 && z.alvo && dist(q, z, 1) < R * .62) ? 1e4 : 0) + Math.hypot(X(q.tx) - px, Y(q.ty) - py);
+    m = livre.sort((a, b) => peso(a) - peso(b))[0]; if (c && c[0] < R * 1.15) { m.tx = c[1].x; m.ty = c[1].y; } else { m.tx = clamp(x, 0, 1); m.ty = clamp(y, 0, 1); }
   });
-  o.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') { mouseX = e.clientX / W(); mouseY = e.clientY / H(); poeMouse(); return; }
-    if (toques.has(e.pointerId)) { toques.set(e.pointerId, [e.clientX / W(), e.clientY / H()]); atualizaToques(); }
+  g.cv.addEventListener('pointermove', (e) => { const m = maos.find((q) => q.p === e.pointerId); if (!m) return; const [x, y] = pos(e); m.tx = clamp(x + m.dx, 0, 1); m.ty = clamp(y + m.dy, 0, 1); });
+  const solta = (e) => { const m = maos.find((q) => q.p === e.pointerId); if (!m) return; m.p = null; const c = G.filter((q) => q.vivo > 0).sort((a, b) => dist(m, a, 1) - dist(m, b, 1))[0]; if (c && dist(m, c, 1) < R * .8) { m.tx = c.x; m.ty = c.y; } };
+  g.cv.addEventListener('pointerup', solta); g.cv.addEventListener('pointercancel', solta);
+  let texto = '', textoA = 0, sombra = null, abalo = 0, rosto = null; const diz = (t) => { texto = t; textoA = 0; };
+  const apaga = (c) => { if (c.vivo <= 0) return; c.vivo = 0; c.caiu = est.fase; est.perdidos++; Som.sfx('chamas-apagam', .7); };
+  const vivos = () => G.filter((c) => c.vivo > 0 && !c.laura);
+  const sorteia = (l, n) => l.slice().sort(() => Math.random() - .5).slice(0, n);
+  // roteiro: cada passo diz quanto dura e o que acontece em cada quadro
+  const fila = []; const passo = (d, ini, meio, fim) => fila.push({ d, ini, meio, fim, t: 0, on: false });
+  const bate = (c) => { if (sob(c)) { est.salvos++; c.clarao = 1; } else apaga(c); c.alvo = false; };
+  const agua = () => { let A = [];
+    passo(1.5 * F, () => { A = sorteia(vivos(), 2); est.alvos = A; A.forEach((c) => { c.alvo = true; }); Som.sfx('mar-recua', .7); }, () => A.forEach((c) => { c.treme = 1; }), () => A.forEach((c) => { c.treme = 0; }));
+    passo(1.5 * F);
+    passo(.9, () => { sombra = { t: 'agua', A, k: 0 }; }, (k) => { sombra.k = k; rosto = { n: 'mad', a: .55 * k, e: k * .5 }; }, () => { A.forEach(bate); est.alvos = []; });   // Kélua só aparece na onda
+    passo(1.1, null, (k) => { if (sombra) sombra.k = 1 + k; rosto = { n: 'mad', a: .55 * (1 - k), e: .5 + k * .5 }; }, () => { sombra = null; rosto = null; }); };
+  const PAS = .6 * F, col = [{ y: .3, x: -.12, c: null }, { y: .72, x: -.12, c: null }];
+  const bronze = (n, quebra) => { for (let k = 0; k < n; k++) { const ult = quebra && k === n - 1;
+    passo(ult ? .05 : 1.25 * F, () => { if (!k) { est.fase = 'bronze'; diz(T('O bronze. Três passos e um silêncio.', 'The bronze. Three steps and a silence.')); } if (ult) diz(T('Desta vez, o silêncio não vem.', 'This time, the silence does not come.')); const quer = [.2, .5, .8][k % 3], v = sorteia(vivos(), 9).sort((a, b) => Math.abs(a.x - quer) - Math.abs(b.x - quer)).slice(0, 2).sort((a, b) => a.y - b.y); col.forEach((q, i) => { q.c = v[i] || null; if (q.c) q.c.alvo = true; q.x0 = q.x; q.y0 = q.y; }); est.alvos = v; });
+    for (let p = 1; p <= (ult ? 4 : 3); p++) passo(PAS, () => { if (p === 1) Som.sfx('compasso-tres', .8); abalo = .5; }, (z) => col.forEach((q) => { if (!q.c) return; const u = (p - 1 + Math.min(1, z * 2)) / (ult ? 4 : 3); q.x = q.x0 + (q.c.x - .13 - q.x0) * u; q.y = q.y0 + (q.c.y - q.y0) * u; }), p === (ult ? 4 : 3) ? () => { col.forEach((q) => { if (q.c) bate(q.c); q.c = null; }); est.alvos = []; } : null); } };
+  const juntos = (ela) => { let A = [], f = null;
+    passo(2.7 * F, () => { est.fase = 'tres'; const v = vivos().sort(() => Math.random() - .5); A = v.slice(0, 5); if (ela && G[6].vivo > 0) A.splice(0, 1, G[6]); f = A[0] || null; est.alvos = A; A.forEach((c, i) => { c.alvo = true; c.quem = i === 0 ? 'punho' : i < 3 ? 'agua' : 'bronze'; }); Som.sfx('mar-recua', .5); Som.sfx('compasso-tres', .6); Som.sfx('maior-chao', .5); }, () => A.forEach((c) => { c.treme = 1; }), () => A.forEach((c) => { c.treme = 0; }));
+    passo(.7, () => { sombra = { t: 'tres', A, k: 0 }; }, (k) => { sombra.k = k; }, () => { A.forEach(bate); abalo = 1; Som.sfx('maior-chao', .8); });
+    passo(.9, null, (k) => { sombra.k = 1 + k; }, () => { sombra = null; est.alvos = []; }); };
+  passo(1.6, () => diz(T('A água. Ela bate onde a luz estremeceu.', 'The water. It strikes where the light trembled.'))); agua(); agua(); bronze(3, true);
+  passo(2.2, () => { col.forEach((q) => { q.x0 = q.x; }); diz(T('Agora os três, na mesma hora.', 'Now the three, in the same hour.')); }, (k) => col.forEach((q) => { q.x = q.x0 + (-.2 - q.x0) * k; })); juntos(false); juntos(true);
+  // o Maior aperta as mãos: sobra o que cabe debaixo delas
+  const alvo = Math.max(2, Math.round(sobreviventes / 2000 * 140));
+  passo(3.4, () => { est.fase = 'fim'; diz(T('O Maior cai em cima das minhas mãos.', 'The Biggest falls on my hands.')); Som.sfx('maior-chao', .9); abalo = 1.4;
+    const todas = G.flatMap((c) => (c.vivo > 0 || c.laura ? c.ch.filter((h) => c.vivo > 0 || h.laura).map((h) => ({ h, c, d: Math.min(...maos.map((m) => Math.hypot(X(m.x) - X(c.x) - h.x * RG, Y(m.y) - Y(c.y) - h.y * RG))) })) : [])).sort((a, b) => b.d - a.d);
+    const L0 = G[6].ch[0]; const mata = todas.filter((q) => q.h !== L0); mata.slice(0, Math.max(0, mata.length - (alvo - 1))).forEach((q, i, l) => { q.h.morre = i / l.length; }); for (let i = mata.length; i < alvo - 1; i++) G[6].ch[1 + i].fica = true; },
+    (k) => { rosto = k < .72 ? { n: 'maior', a: .68 * Math.min(1, k / .1) * Math.min(1, (.72 - k) / .34), e: k } : null; maos.forEach((m) => { m.r = 1 - .45 * k; }); G.forEach((c) => c.ch.forEach((h) => { if (h.morre != null && h.v > 0 && k > h.morre) { h.v = 0; if (Math.random() < .06) Som.sfx('chamas-apagam', .35); } })); });
+  passo(3, () => { est.fase = 'abre'; diz(T('Abro as mãos.', 'I open my hands.')); }, (k) => maos.forEach((m) => { m.a = 1 - k; }));
+  g.est = est; let tt = 0;
+  await g.laco((dt) => {
+    tt += dt; const { W, H } = g; const at = fila[0]; if (!at) return true;
+    if (!at.on) { at.on = true; at.ini && at.ini(); } at.t += dt; const k = Math.min(1, at.t / at.d); at.meio && at.meio(k); if (at.t >= at.d) { at.fim && at.fim(); fila.shift(); }
+    maos.forEach((m) => { const v = Math.min(1, dt * (m.p != null ? 22 : 11)); m.x += (m.tx - m.x) * v; m.y += (m.ty - m.y) * v; });
+    abalo = Math.max(0, abalo - dt * 2.2); cx.save(); if (abalo && !REDUZ) cx.translate(Math.sin(tt * 70) * abalo * 4, Math.cos(tt * 63) * abalo * 3);
+    fundo(g, VALE, .25); if (rosto) { est.rosto = rosto.n; rostoEm(g, rosto, tt); }
+    // o que vem, desenhado por baixo das luzes
+    if (sombra) { const ks = sombra.k; for (const c of sombra.A) { const q = sombra.t === 'agua' ? 'agua' : c.quem, x = X(c.x), y = Y(c.y);
+      if (q === 'agua') {   // a água sobe do chão em volta do grupo e fecha
+        const e = Math.min(1, ks), a = ks > 1 ? 2 - ks : .35 + .65 * e, r0 = RG * (2.7 - 1.65 * e); const gr = cx.createRadialGradient(x, y, r0 * .25, x, y, r0 * 1.25); gr.addColorStop(0, `rgba(10,34,56,${(ks > 1 ? .55 : .1) * a})`); gr.addColorStop(.72, `rgba(24,78,116,${.75 * a})`); gr.addColorStop(.8, `rgba(190,228,245,${.8 * a})`); gr.addColorStop(.86, `rgba(40,104,146,${.6 * a})`); gr.addColorStop(1, 'rgba(8,24,40,0)'); cx.fillStyle = gr; cx.beginPath(); for (let z = 0; z <= 40; z++) { const an = z / 40 * 6.283, rr = r0 * 1.25 * (1 + .05 * Math.sin(an * 7 + tt * 6)); cx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr * .92); } cx.fill(); }
+      else if (q === 'punho') { const e = Math.min(1, ks), a = ks > 1 ? 2 - ks : e; cx.fillStyle = `rgba(0,0,0,${.75 * a})`; cx.beginPath(); cx.ellipse(x, y, RG * (2.6 - 1.2 * e), RG * (2.2 - 1.1 * e), 0, 0, 6.283); cx.fill(); }
+      else bronzeEm(cx, X(-.1 + (c.x - .06) * Math.min(1, ks)), y, RG, tt, ks > 1 ? 2 - ks : 1); } }
+    if (est.fase === 'bronze' || est.fase === 'tres') col.forEach((q) => { if (q.x > -.15) bronzeEm(cx, X(q.x), Y(q.y), RG, tt, 1); if (q.c && at.d > 1) { cx.strokeStyle = `rgba(222,170,90,${.35 + .3 * Math.sin(tt * 9)})`; cx.lineWidth = 2; cx.setLineDash([3, 9]); cx.beginPath(); cx.moveTo(X(q.x) + RG * .5, Y(q.y)); cx.lineTo(X(q.c.x), Y(q.c.y)); cx.stroke(); cx.setLineDash([]); } });
+    for (const c of G) { const tre = c.treme, cl = c.clarao ? (c.clarao = Math.max(0, c.clarao - dt * 1.4)) : 0;
+      for (const h of c.ch) { const viva = h.v > 0 && (c.vivo > 0 || h.laura || h.fica); if (!viva) { luz(cx, X(c.x) + h.x * RG, Y(c.y) + h.y * RG, 5, .3, 'brasa'); continue; } const gr = h.laura; const o = tre ? .35 + .45 * Math.abs(Math.sin(tt * 17 + h.f)) : .78 + .22 * Math.sin(tt * 4 + h.f); luz(cx, X(c.x) + h.x * RG + (tre && !REDUZ ? Math.sin(tt * 40 + h.f) * 2.5 : 0), Y(c.y) + h.y * RG, (gr ? (est.fase === 'abre' ? 34 : 19) : 10) * (1 + cl * .5), o + cl * .3, tre ? 'azul' : 'ouro'); } }
+    for (const m of maos) { const x = X(m.x), y = Y(m.y), r = R * m.r, a = m.a == null ? 1 : m.a, segura = G.some((c) => c.vivo > 0 && dist(m, c) < R * .62); cx.globalAlpha = a; const gr = cx.createRadialGradient(x, y, r * .2, x, y, r); gr.addColorStop(0, `rgba(255,226,170,${segura ? .22 : .08})`); gr.addColorStop(1, 'rgba(255,226,170,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill(); cx.strokeStyle = `rgba(255,232,190,${segura ? .75 : .35})`; cx.lineWidth = segura ? 2.5 : 1.5; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; maoDe(cx, x, y, r * 1.75, m === maos[0] ? -.12 : .12, (segura ? .5 : .62) * a, m === maos[1]); }
+    cx.restore(); textoA = Math.min(1, textoA + dt * 2); fala(g, texto, textoA, .025);
   });
-  const solta = (e) => { if (e.pointerType === 'mouse') { apertado = false; poeMouse(); } else { toques.delete(e.pointerId); atualizaToques(); } };
-  o.addEventListener('pointerup', solta); o.addEventListener('pointercancel', solta);
-  function atualizaToques() { const v = [...toques.values()]; maos.forEach((m, k) => { if (v[k]) { m.x = v[k][0]; m.y = v[k][1]; m.desce = true; } else m.desce = false; }); }
-  // as sombras: aviso de 2,5 s, depois a passagem
-  const AV = 2.5;
-  const ondas = [
-    { tipo: 'onda', t0: 5, dur: 7, txt: pt ? 'A água vem da esquerda.' : 'The water comes from the left.' },
-    { tipo: 'bronze', t0: 15.5, dur: 8, txt: pt ? 'O bronze vem da direita.' : 'The bronze comes from the right.' },
-    { tipo: 'maior', t0: 27, dur: 6, txt: pt ? 'O Maior cai no meio do vale.' : 'The Biggest falls in the middle of the valley.' },
-  ];
-  const FIM = 35;
-  const debaixo = (c) => maos.some((m) => m.desce && Math.hypot((c.x - m.x) * W(), (c.y - m.y) * H()) < R());
-  const legenda = (t, a) => { cx.save(); cx.globalAlpha = a; cx.font = `600 ${Math.max(18, Math.min(30, W() * .024))}px Cinzel, Georgia, serif`; cx.textAlign = 'center'; cx.fillStyle = '#f3ead6'; cx.shadowColor = '#000'; cx.shadowBlur = 10; cx.fillText(t, W() / 2, H() * .14); cx.restore(); };
-  await new Promise((res) => {
-    const t0 = performance.now(); let ult = t0, avisos = {};
-    const passo = (now) => {
-      const t = (now - t0) / 1000 * VEL(), dt = Math.min(.05, (now - ult) / 1000) * VEL(); ult = now;
-      cx.clearRect(0, 0, W(), H());
-      let texto = '', alfa = 1;
-      if (!jaApertou) texto = pt ? 'Segure o botão do mouse (ou os dedos) sobre as chamas.' : 'Hold the mouse button (or your fingers) over the flames.';
-      for (const s of ondas) {
-        const k = (t - s.t0) / s.dur;
-        if (t > s.t0 - AV && t < s.t0 + s.dur) { texto = s.txt; }
-        if (t > s.t0 - AV && t < s.t0 && !avisos[s.tipo]) { avisos[s.tipo] = 1; Som.sfx(s.tipo === 'bronze' ? 'compasso-tres' : s.tipo === 'onda' ? 'mar-recua' : 'maior-chao', .8); }
-        // o aviso: a faixa por onde a sombra vai passar pisca, fraca
-        if (t > s.t0 - AV && t < s.t0) {
-          const pis = .12 + .1 * Math.sin(now / 120);
-          cx.fillStyle = `rgba(200,60,40,${pis})`;
-          if (s.tipo === 'onda') cx.fillRect(0, 0, W() * .12, H());
-          else if (s.tipo === 'bronze') cx.fillRect(W() * .88, 0, W() * .12, H());
-          else { cx.beginPath(); cx.arc(W() * .5, H() * .58, W() * .2, 0, 6.283); cx.fill(); }
-        }
-        if (k < 0 || k > 1) continue;
-        let hit;
-        if (s.tipo === 'onda') { const x = -.15 + 1.3 * k; hit = (c) => Math.abs(c.x - x) < .08; cx.fillStyle = 'rgba(40,90,130,.45)'; cx.fillRect((x - .08) * W(), 0, .16 * W(), H()); }
-        else if (s.tipo === 'bronze') { const x = 1.15 - 1.3 * k; hit = (c) => Math.abs(c.x - x) < .07; cx.fillStyle = 'rgba(160,115,55,.4)'; cx.fillRect((x - .07) * W(), 0, .14 * W(), H()); }
-        else { const r = .2 * Math.min(1, k * 2.5); hit = (c) => Math.hypot(c.x - .5, (c.y - .58) * H() / W()) < r; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.beginPath(); cx.arc(W() * .5, H() * .58, r * W(), 0, 6.283); cx.fill(); }
-        for (const c of ch) if (c.vivo > 0 && hit(c) && !debaixo(c)) { c.vivo -= dt * 3; if (c.vivo <= 0 && Math.random() < .12) Som.sfx('chamas-apagam', .3); }
-      }
-      // o fim: sobram as que o Cap. VIII deixou vivas, nem mais nem menos
-      if (t > FIM) {
-        const alvo = Math.max(1, Math.round(sobreviventes / 2000 * 300));
-        const vivas = ch.filter((c) => c.vivo > 0 && !c.laura);
-        if (vivas.length > alvo - 1 && Math.random() < .5) { const c = vivas[Math.floor(Math.random() * vivas.length)]; c.vivo = 0; }
-        if (vivas.length < alvo - 1) { const c = ch.find((c) => c.vivo <= 0 && !c.laura); if (c) c.vivo = 1; }
-        texto = pt ? 'Abro as mãos.' : 'I open my hands.'; alfa = Math.min(1, (t - FIM) / .8);
-        if (t > FIM + 4) return res();
-      }
-      ch[0].vivo = 1;   // Laura não apaga
-      for (const c of ch) if (c.vivo > 0) chamaPeq(cx, c.x * W(), c.y * H(), c.laura ? (t > FIM ? 7 : 4) : 2.6, clamp(c.vivo, 0, 1) * (.7 + .3 * Math.sin(t * 6 + c.ph)), false);
-      for (const m of maos) {
-        const rr = R(); cx.save();
-        cx.strokeStyle = m.desce ? 'rgba(255,235,190,.85)' : 'rgba(235,225,200,.35)'; cx.lineWidth = m.desce ? 3 : 1.5; cx.setLineDash(m.desce ? [] : [6, 6]);
-        cx.beginPath(); cx.arc(m.x * W(), m.y * H(), rr, 0, 6.283); cx.stroke(); cx.fillStyle = m.desce ? 'rgba(255,235,190,.16)' : 'rgba(235,225,200,.04)'; cx.fill();
-        if (MAO_IMG.complete && MAO_IMG.naturalWidth) { cx.globalAlpha = m.desce ? .55 : .25; const hh = rr * 1.3, ww = hh * MAO_IMG.naturalWidth / MAO_IMG.naturalHeight; cx.drawImage(MAO_IMG, m.x * W() - ww / 2, m.y * H() - hh / 2, ww, hh); }
-        cx.restore();
-      }
-      if (texto) legenda(texto, alfa);
-      requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
-  });
-  o.fechar();
-  return { juntou: ch.filter((c) => c.vivo > 0).length };
+  g.fecha(); return { salvos: est.salvos, perdidos: est.perdidos, mexeu };
 }
+// o bronze visto de cima: ombro, elmo e a sombra comprida, em fila, no mesmo passo
+// o rosto fica atrás das luzes, transparente: o da Madrinha ondula na água; o do Maior desce
+function rostoEm(g, r, t) {
+  const i = ROSTO[r.n]; if (!ok(i) || r.a <= .01) return; const { cx, W, H } = g, mad = r.n === 'mad';
+  const h = Math.min(H * (mad ? .92 : .95 + .3 * r.e), W * (mad ? 1.35 : 1.4 + .3 * r.e)), w = h * i.naturalWidth / i.naturalHeight, x = (W - w) / 2, y = H * .52 - h * .48 + (mad ? (1 - r.e) * 24 : (r.e - .4) * 60);
+  cx.save(); cx.globalAlpha = r.a; if (mad && !REDUZ) { const c = rostoEm.c = rostoEm.c || Object.assign(document.createElement('canvas'), { width: 340, height: 520 }), q = c.getContext('2d'), N = 52; q.clearRect(0, 0, 340, 520); for (let k = 0; k < N; k++) q.drawImage(i, 0, k * i.naturalHeight / N, i.naturalWidth, i.naturalHeight / N, 10 + Math.sin(k * .42 + t * 5) * 4, k * 10, 320, 10); cx.drawImage(c, x - w * .031, y, w * 1.0625, h); } else cx.drawImage(i, x, y, w, h); cx.restore();
+}
+function bronzeEm(cx, x, y, r, t, a) { cx.save(); cx.globalAlpha = a; const e = r * .13; for (let i = 3; i >= 0; i--) for (let j = -2; j <= 2; j++) { const px = x - i * r * .36, py = y + j * r * .36; cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.ellipse(px - e * 1.5, py + e * .8, e * 2, e * .9, .4, 0, 6.283); cx.fill(); cx.fillStyle = i ? '#6e4f27' : '#8d6632'; cx.beginPath(); cx.ellipse(px, py, e * .85, e * 1.45, 0, 0, 6.283); cx.fill(); cx.fillStyle = i ? '#a87a3c' : '#dcae63'; cx.beginPath(); cx.arc(px + e * .15, py, e * .72, 0, 6.283); cx.fill(); cx.fillStyle = 'rgba(255,238,190,.8)'; cx.beginPath(); cx.arc(px + e * .35, py - e * .25, e * .22, 0, 6.283); cx.fill(); } cx.restore(); }
 
-// ---------------------------------------------------------------- Jogo 2 · A mão e a vela (c02, c06, c09)
+// ==================================================================== 2 · A MÃO E A VELA (c02, c06, c09)
+// A mão corta o vento e corta o ar. Parada na frente da chama, ela sufoca. O vento frio é reto e denso; o morno é dourado,
+// lento e ondulado: é lembrança boa, e a chama sobe com ele se a mão deixar passar.
 async function vela({ noite = 1, Som }) {
-  const { o, cv, cx } = tela('mg-vela');
-  await intro(o, TXT[L()].vela[noite]);
-  const W = () => innerWidth, H = () => innerHeight;
-  const C = () => [W() / 2, H() * .58];
-  let mao = { x: W() * .2, y: H() * .6, dentro: true }, saude = 1, colado = 0, fora = 0, tent = 0, fraco = 1;
-  let cansou = false;   // terceira noite: depois de vinte segundos de insistência, a mão de pedra pesa e desce
-  // a mesa é a área de jogo; a faixa de 6% nas bordas é fora dela (no celular, tirar o dedo também tira a mão)
-  const naMesa = (x, y) => x > W() * .06 && x < W() * .94 && y > H() * .06 && y < H() * .94;
-  o.addEventListener('pointermove', (e) => { if (cansou) return; mao.x = e.clientX; mao.y = e.clientY; mao.dentro = naMesa(e.clientX, e.clientY); });
-  o.addEventListener('pointerleave', () => { mao.dentro = false; });
-  o.addEventListener('pointerdown', (e) => { if (cansou) return; mao.x = e.clientX; mao.y = e.clientY; mao.dentro = naMesa(e.clientX, e.clientY); });
-  o.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') mao.dentro = false; });
-  const dur = 30; let t0 = performance.now(), ult = t0, insistiu = 0;
-  // rajadas: ângulo de onde vem, início, duração, falsa
-  const plano = () => {
-    if (noite === 3) return [];
-    const r = []; let t = 3;
-    while (t < dur - 2) {
-      const lado = noite === 1 ? Math.PI : (Math.random() < .5 ? Math.PI : 0);
-      r.push({ a: lado + (Math.random() - .5) * .5, t, d: 2 + Math.random() * 1.5, falsa: noite === 2 && Math.random() < .3 });
-      t += 3.5 + Math.random() * 2;
+  const g = abre('mg-vela-n'), cx = g.cx;
+  await intro(g, [T('A primeira noite', 'The first night'), T('A segunda noite', 'The second night'), T('A terceira noite', 'The third night')][noite - 1], noite === 1 ? [
+    T('Arraste a mão de pedra. Ponha a mão entre o vento e a chama.', 'Drag the stone hand. Put it between the wind and the flame.'),
+    T('A mão também tira o ar. Quando a chama ficar azul, afaste a mão.', 'The hand takes the air too. When the flame turns blue, move the hand away.')]
+    : noite === 2 ? [T('O vento vem dos dois lados. O vento frio apaga.', 'The wind comes from both sides. The cold wind puts out.'), T('O vento dourado é uma lembrança boa. Deixe passar.', 'The golden wind is a good memory. Let it through.')]
+    : [T('Não há vento.', 'There is no wind.')]);
+  let VX, VY, HM; const mede = () => { VX = g.W / 2; VY = topoVela(g) - 26; HM = Math.min(190, g.H * .3, g.W * .42); }; g.aoMudar = mede; mede();
+  const mao = { x: VX - (noite === 3 ? 84 : g.W * .36), y: VY + 8, on: true, p: null }; mao.tx = mao.x; mao.ty = mao.y;
+  // no toque, a mão de pedra fica acima do dedo, para o dedo não cobrir a chama
+  const leva = (e) => { mao.tx = e.clientX; mao.ty = e.clientY - (e.pointerType === 'mouse' ? 0 : 54); mao.on = noite !== 3 || (e.clientX > g.W * .06 && e.clientX < g.W * .94 && e.clientY > g.H * .06 && e.clientY < g.H * .94); if (!mao.on) return; mao.tx = clamp(mao.tx, 30, g.W - 30); mao.ty = clamp(mao.ty, 60, g.H - 40); };
+  let preso = false; g.o.addEventListener('pointerdown', (e) => { if (!preso) leva(e); mao.p = e.pointerId; }); g.o.addEventListener('pointermove', (e) => { if (!preso && (e.pointerType === 'mouse' || mao.p === e.pointerId)) leva(e); });
+  const larga = (e) => { if (mao.p === e.pointerId) mao.p = null; if (noite === 3 && e.pointerType !== 'mouse') mao.on = false; }; g.o.addEventListener('pointerup', larga); g.o.addEventListener('pointercancel', larga); g.o.addEventListener('pointerleave', (e) => { if (noite === 3 && e.pointerType === 'mouse') mao.on = false; });
+  // as rajadas: s = lado de onde vêm (-1 poente, 1 nascente), q = quente
+  const NOMES = PT() ? { f: ['Simon', 'Kassian', 'o cabo da Terceira'], q: ['Simon parte o pão', 'o laranjal, à noite', 'a voz da mãe, na escada'] } : { f: ['Simon', 'Kassian', 'the corporal of the Third'], q: ['Simon breaks the bread', 'the orangery, at night', 'her mother’s voice, on the stairs'] };
+  const F = TOQUE ? 1.3 : 1, R = []; let t = 1.6, i = 0, qi = 0; const DUR = noite === 1 ? 25 : 31;
+  if (noite < 3) { const pad = noite === 1 ? ['f', 'f', 'ff', 'f', 'ff', 'f'] : ['f', 'q', 'f', 'q', 'fF', 'q', 'f', 'fF']; let lado = -1;
+    for (const p of pad) { if (t > DUR - 3) break; if (noite === 2) lado = Math.random() < .5 ? -1 : 1; for (let j = 0; j < p.length; j++) { const q = p[j] === 'q', s = p[j] === 'F' ? -lado : noite === 1 ? -1 : lado, d = q ? 2.6 : 1.7 + Math.random() * .5; R.push({ t, s, d, q, n: q ? NOMES.q[qi++ % 3] : NOMES.f[i++ % 3], h: (Math.random() - .5) * 34 }); t += d + (j < p.length - 1 ? .9 * F : 0); } t += (1.7 + Math.random() * .7) * F; } }
+  const FIM = noite < 3 ? t : 0; const AV = .95 * F;
+  const est = g.est = { mao, saude: 1, ar: 1, R, t: 0, noite, V: () => [VX, VY], dentro: () => perto(), AV };
+  let apagou = 0, fraco = 1, fora = 0, insiste = 0, bebeu = 0, tt = 0, pisca = 0;
+  const perto = () => mao.on && Math.abs(mao.x - VX) < HM * .95 && Math.abs(mao.y - VY) < HM * .7;
+  const res = await g.laco((dt) => {
+    const { W, H } = g; tt += dt; mao.x += (mao.tx - mao.x) * Math.min(1, dt * 16); mao.y += (mao.ty - mao.y) * Math.min(1, dt * 16);
+    if (!pisca) est.t += dt; let S = est.saude; const P = perto(), lado = Math.sign(mao.x - VX) || 1; let frio = 0, morno = 0, vira = 0;
+    cx.fillStyle = '#040304'; cx.fillRect(0, 0, W, H); if (ok(VELA)) { const c = caixaVela(g); cx.drawImage(VELA, c.x, c.y, c.w, c.h); const some = (x0, y0, x1, y1, rx, ry, rw, rh) => { const q = cx.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, '#040304'); q.addColorStop(1, 'rgba(4,3,4,0)'); cx.fillStyle = q; cx.fillRect(rx, ry, rw, rh); }; if (c.x > 0) { some(c.x, 0, c.x + 140, 0, c.x - 1, 0, 141, H); some(W - c.x, 0, W - c.x - 140, 0, W - c.x - 140, 0, 141, H); } if (c.y > 0) some(0, c.y, 0, c.y + 90, 0, c.y - 1, W, 91); } const bri = cx.createRadialGradient(VX, VY, 10, VX, VY, Math.max(W, H) * .55); bri.addColorStop(0, `rgba(255,180,95,${.1 + .22 * S})`); bri.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = bri; cx.fillRect(0, 0, W, H);
+    for (const r of R) { const k = est.t - r.t; if (k < -AV || k > r.d + .5) continue; const a = k < 0 ? (k + AV) / AV : k > r.d ? 1 - (k - r.d) / .5 : 1, tapa = P && lado === r.s; const n = r.q ? 8 : 17;
+      cx.lineWidth = r.q ? 3.2 : 1.7; cx.strokeStyle = r.q ? `rgba(255,196,96,${.8 * a})` : `rgba(205,220,235,${.55 * a})`;
+      for (let j = 0; j < n; j++) { const y0 = VY + r.h * .5 + (j - (n - 1) / 2) * (r.q ? 15 : 9) + Math.sin(j * 7.3) * 4, v = r.q ? 210 : 620, L = r.q ? 130 : 90; const cor = W * .5 + 120, d0 = cor - (((k + AV) * v + j * 137 + (j % 3) * 61) % cor); let a0 = d0, a1 = d0 + L; const lim = tapa ? Math.abs(mao.x - VX) + 8 : -90; if (a0 < lim) a0 = lim; if (a1 <= a0) continue; cx.beginPath(); for (let z = 0; z <= 6; z++) { const u = a0 + (a1 - a0) * z / 6, yy = y0 + (r.q ? Math.sin(u / 28 + j + tt * 2) * 7 : 0); z ? cx.lineTo(VX + r.s * u, yy) : cx.moveTo(VX + r.s * u, yy); } cx.stroke(); }
+      cx.save(); cx.globalAlpha = .85 * a; cx.font = `italic ${clamp(W * .03, 17, 22)}px "Cormorant Garamond", Georgia, serif`; cx.fillStyle = r.q ? '#ffdc9a' : '#d5dfea'; cx.textAlign = r.s < 0 ? 'left' : 'right'; cx.shadowColor = '#000'; cx.shadowBlur = 8; cx.fillText(r.n, r.s < 0 ? 18 : W - 18, Math.max(74, VY - 96 + r.h * .4)); cx.restore();
+      if (k > 0 && k < r.d) { if (!r.som) { r.som = 1; Som.sfx('vento-mao', r.q ? .2 : .6); } if (!tapa) { r.q ? morno++ : (frio++); vira -= r.s; } else if (r.q) r.tapado = 1; if (r.q && !tapa) r.passou = (r.passou || 0) + dt; } }
+    if (noite < 3) {
+      est.ar = clamp(est.ar + (P ? -dt / (4.6 * F) : dt / 2.2), 0, 1);
+      let d = 0; if (frio) d += .46 * fraco / Math.sqrt(F); if (est.ar < .3) d += .3 * fraco; if (morno) d -= .2; if (!frio && est.ar >= .3) d += noite === 1 ? -.05 : .032; S = est.saude = clamp(S - d * dt, 0, 1); if (morno) bebeu += dt;
+      if (S <= 0 && !pisca) { apagou++; pisca = 1.7; Som.sfx('vela-sufoca', .7); fraco = Math.max(.45, fraco - .22); }
+      if (pisca) { pisca -= dt; if (pisca <= 0) { pisca = 0; est.saude = .75; est.ar = 1; const at = R.find((r) => est.t > r.t - AV && est.t < r.t + r.d); if (at) est.t = at.t - AV - .2; Som.sfx('chama-sobe', .5); } }
+      if (est.t > FIM && !pisca) return { noite, apagou, bebeu: Math.round(bebeu * 10) / 10, chama: apagou ? 0 : 1 };
+    } else {   // a mão é o que deita a chama
+      if (mao.on) { fora = 0; insiste += dt; S = est.saude = Math.max(.08, S - (P ? .2 : .1) * dt); est.ar = clamp(est.ar - dt / 5, 0, 1); vira = P ? -lado * 1.2 : -.6 * lado; } else { fora += dt; est.ar = clamp(est.ar + dt / 2, 0, 1); if (fora > 1.2) S = est.saude = Math.min(1, S + dt * .42); if (fora > 2.6 && S >= .98) return { noite, tirouMao: !preso, insistiu: Math.round(insiste) }; }
+      if (insiste > 20 && !preso) { preso = true; mao.ty = H + HM; } if (preso && mao.y > H + HM * .4) mao.on = false;
     }
-    return r;
-  };
-  let rajadas = plano();
-  const resultado = await new Promise((res) => {
-    const passo = (now) => {
-      const t = (now - t0) / 1000 * VEL(), dt = Math.min(.05, (now - ult) / 1000) * VEL(); ult = now;
-      const [vx, vy] = C(); const dx = mao.x - vx, dy = mao.y - vy, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
-      cx.fillStyle = noite === 3 ? '#05060a' : '#0a0806'; cx.fillRect(0, 0, W(), H());
-      const chao = cx.createRadialGradient(vx, vy + 120, 10, vx, vy + 120, Math.max(W(), H()) * .6);
-      chao.addColorStop(0, noite === 3 ? 'rgba(60,70,90,.35)' : 'rgba(120,90,55,.35)'); chao.addColorStop(1, 'rgba(0,0,0,0)');
-      cx.fillStyle = chao; cx.fillRect(0, 0, W(), H());
-      cx.fillStyle = 'rgba(255,190,110,' + (.05 + .12 * saude) + ')'; cx.beginPath(); cx.arc(vx, vy - 10, 90 * saude + 20, 0, 6.283); cx.fill();
-      // vento
-      let vento = 0, deVento = false;
-      for (const r of rajadas) {
-        const k = t - r.t;
-        if (k > -.6 && k < r.d) { // linhas de areia meio segundo antes
-          cx.strokeStyle = r.falsa ? 'rgba(210,190,150,.22)' : 'rgba(225,200,155,.55)'; cx.lineWidth = 1.4;
-          for (let j = 0; j < 12; j++) {
-            const yy = vy - 60 + (j - 6) * 14 + Math.sin(j * 7.1) * 6, d0 = (W() * .42) - ((k + .6) * 320 + j * 23) % (W() * .4);
-            const x0 = vx + Math.cos(r.a) * d0;
-            // a mão segura o vento: a linha que chega nela some ali, e não atravessa
-            const bloq = mao.dentro && !r.falsa && Math.sign(mao.x - vx) === Math.sign(Math.cos(r.a)) && Math.abs(yy - mao.y) < MAO_H() * .5 && Math.abs(mao.x - vx) > 22;
-            const xm = mao.x - Math.cos(r.a) * 6;   // a borda da mão que fica de frente para o vento
-            if (bloq && Math.abs(x0 - vx) < Math.abs(xm - vx)) continue;
-            let xb = x0 - Math.cos(r.a) * 46; if (bloq && Math.abs(xb - vx) < Math.abs(xm - vx)) xb = xm;
-            cx.beginPath(); cx.moveTo(x0, yy); cx.lineTo(xb, yy); cx.stroke();
-          }
-        }
-        if (k > 0 && k < r.d && !r.falsa) {
-          deVento = true; if (!r.som) { r.som = 1; Som.sfx('vento-mao', .5); }
-          const naFrente = mao.dentro && dist > 22 && dist < 140 && (Math.cos(ang - r.a) > .82 || (Math.sign(mao.x - vx) === Math.sign(Math.cos(r.a)) && Math.abs(mao.y - vy + 60) < MAO_H() * .5));
-          vento += naFrente ? 0 : .55 * fraco;
-        }
-      }
-      // ar: a mão colada sufoca
-      if (mao.dentro && dist < 34) colado += dt; else colado = Math.max(0, colado - dt * 2);
-      let dano = vento * dt + (colado > 2 ? .35 * dt : 0);
-      if (noite === 3) {
-        // a chama se deita sozinha enquanto a mão estiver na mesa, em qualquer lugar (perto, pior);
-        // só a mão fora da mesa por três segundos a levanta
-        if (mao.dentro) { dano += (dist < 220 ? .16 : .08) * dt; fora = 0; insistiu += dt; } else { fora += dt; }
-        if (!mao.dentro && fora > 3) { saude = Math.min(1, saude + dt * .5); if (saude >= .98) return res({ noite, tentativas: tent, tirouMao: true }); }
-        else if (!mao.dentro) dano += .02 * dt;
-        // a borda da mesa, bem fraca, para o jogador ver onde ela acaba
-        cx.strokeStyle = 'rgba(200,210,230,.10)'; cx.lineWidth = 1; cx.strokeRect(W() * .06, H() * .06, W() * .88, H() * .88);
-        if (insistiu > 20 && !cansou) { cansou = true; mao.dentro = false; }
-        if (cansou && mao.y < H() + 60) { mao.y += 90 * dt; mao.dentro = true; if (mao.y > H()) mao.dentro = false; }
-      } else if (!deVento && colado < 1) saude = Math.min(1, saude + .06 * dt);
-      saude -= dano;
-      if (noite === 3 && saude < .08) saude = .08;   // na terceira noite a chama não morre: fica deitada até a mão sair (ou pesar e descer)
-      if (saude <= 0) { tent++; Som.sfx('vela-sufoca', .6); if (tent >= 3) return res({ noite, tentativas: tent, passou: true }); fraco = Math.max(.5, fraco - .2); saude = .8; t0 = performance.now(); rajadas = plano(); }
-      if (noite !== 3 && t > dur) return res({ noite, tentativas: tent });
-      // a vela
-      cx.fillStyle = '#e8dcc0'; cx.fillRect(vx - 14, vy, 28, 120);
-      const azul = colado > 1.2 || (noite === 3 && saude < .6);
-      const deita = noite === 3 ? (1 - saude) * 1.3 : 0;
-      cx.save(); cx.translate(vx, vy - 4); cx.rotate(deita + (deVento ? Math.sin(t * 20) * .12 : 0));
-      chamaPeq(cx, 0, -16 * saude, 7 + 12 * saude, .9, azul); cx.restore();
-      // a mão de pedra
-      if (mao.dentro && MAO_IMG.complete && MAO_IMG.naturalWidth) {   // a mão de pedra (imagem): a palma virada para a vela
-        const hh = MAO_H(), ww = hh * MAO_IMG.naturalWidth / MAO_IMG.naturalHeight;
-        cx.save(); cx.translate(mao.x, mao.y); cx.rotate(ang); if (Math.cos(ang) < 0) cx.scale(1, -1);
-        cx.drawImage(MAO_IMG, -ww / 2, -hh / 2, ww, hh); cx.restore();
-      } else if (mao.dentro) {   // reserva: a mão de pedra desenhada
-        const g = cx.createRadialGradient(mao.x - 8, mao.y - 10, 4, mao.x, mao.y, 40); g.addColorStop(0, '#f1ece2'); g.addColorStop(1, '#8c8478');
-        cx.save(); cx.translate(mao.x, mao.y); cx.rotate(ang + Math.PI / 2); cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, 28, 36, 0, 0, 6.283); cx.fill();
-        cx.strokeStyle = 'rgba(60,55,50,.5)'; cx.lineWidth = 1; for (let f = -2; f <= 2; f++) { cx.beginPath(); cx.moveTo(f * 9, -30); cx.lineTo(f * 8, -8); cx.stroke(); } cx.restore();
-      }
-      requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
+    // a chama
+    const S2 = pisca ? 0 : est.saude, azul = est.ar < .42, y0 = VY - 2, alt = 18 + 46 * S2; cx.save(); cx.translate(VX, topoVela(g) + 2); cx.strokeStyle = '#1d140d'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, 2); cx.lineTo(0, -10); cx.stroke();
+    if (S2 > 0) { cx.translate(0, -8); cx.rotate(clamp(vira * (.35 + (1 - S2) * .5) + (frio ? Math.sin(tt * 26) * .16 : Math.sin(tt * 5) * .03), -1.25, 1.25)); const c1 = azul ? 'rgba(90,150,255,' : 'rgba(255,170,70,'; const gr = cx.createRadialGradient(0, -alt * .4, 0, 0, -alt * .4, alt * 1.7); gr.addColorStop(0, c1 + '.55)'); gr.addColorStop(1, c1 + '0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, -alt * .4, alt * 1.7, 0, 6.283); cx.fill(); const f = cx.createLinearGradient(0, 0, 0, -alt); f.addColorStop(0, azul ? '#3f6fe0' : '#ff9a3c'); f.addColorStop(.4, azul ? '#a9c8ff' : '#ffd98a'); f.addColorStop(1, '#fffdf2'); cx.fillStyle = f; cx.beginPath(); cx.moveTo(0, -alt); cx.quadraticCurveTo(alt * .3, -alt * .4, alt * .17, -3); cx.quadraticCurveTo(0, 5, -alt * .17, -3); cx.quadraticCurveTo(-alt * .3, -alt * .4, 0, -alt); cx.fill(); }
+    else { cx.strokeStyle = 'rgba(200,205,215,.4)'; cx.lineWidth = 2; cx.beginPath(); for (let z = 0; z < 12; z++) cx.lineTo(Math.sin(z * .7 + tt * 3) * z * 1.4, -12 - z * 9); cx.stroke(); } cx.restore();
+    if (mao.on || preso) maoDe(cx, mao.x, mao.y, HM, 0, .97, lado > 0);
+    if (noite === 3) { cx.strokeStyle = 'rgba(200,210,230,.12)'; cx.lineWidth = 1; cx.strokeRect(W * .06, H * .06, W * .88, H * .88); }
   });
-  o.fechar();
-  return resultado;
+  g.fecha(); return res;
 }
+// a vela é a imagem c02-mao-vela; a boca dela fica a 34,5% da altura, no meio
+function caixaVela(g) { const p = 16 / 9, h = Math.max(g.H * .86, Math.min(g.H, g.W / p)), k = g.H > g.W ? .74 * g.H : h; return { w: k * p, h: k, x: (g.W - k * p) / 2, y: g.H - k }; }
+function topoVela(g) { const c = caixaVela(g); return c.y + c.h * .345; }
 
+// ==================================================================== 3 · A PRAÇA (e01)
+// Cada luz é alguém de frente para Laura. Quem vira as costas apaga, e quem está perto de quem virou vira também.
+// A mão dele é do tamanho de quem ainda está de frente: encolhe com a praça.
+async function cidade({ Som }) {
+  const g = abre('mg-praca-n'), cx = g.cx;
+  await intro(g, T('A praça', 'The square'), [
+    T('Laura atravessa a praça. Cada luz é alguém de frente para ela. Quem vira as costas apaga.', 'Laura crosses the square. Each light is someone facing her. Whoever turns away goes dark.'),
+    TOQUE ? T('Segure o dedo sobre as luzes para que fiquem.', 'Hold your finger over the lights to keep them.') : T('Segure o botão do mouse sobre as luzes para que fiquem.', 'Hold the mouse button over the lights to keep them.')]);
+  const N = 96, gente = []; for (let k = 0; k < N; k++) { const s = k % 2 ? 1 : -1, f = Math.floor(k / 2) % 6; gente.push({ u: s * (.13 + .36 * (f + .5 + (Math.random() - .5) * .5) / 6), y: .1 + .8 * (Math.floor(k / 12) + .5 + (Math.random() - .5) * .6) / 8, de: 1, f: Math.random() * 6 }); }
+  let px = -999, py = -999, seg = false, tt = 0, fimT = 0; const X = (p) => g.W / 2 + p.u * Math.min(g.W, g.H * 1.5), Y = (p) => p.y * g.H;
+  const mexe = (e) => { px = e.clientX; py = e.clientY - (e.pointerType === 'mouse' ? 0 : 30); }; g.o.addEventListener('pointerdown', (e) => { seg = true; mexe(e); }); g.o.addEventListener('pointermove', mexe); ['pointerup', 'pointercancel'].forEach((v) => g.o.addEventListener(v, () => { seg = false; }));
+  const DUR = 15; let n = N, ultSom = 0; const est = g.est = { gente, X, Y, t: 0, raio: () => raio(), n: () => n }; const raio = () => Math.min(g.W, g.H) * (.055 + .15 * n / N);
+  await g.laco((dt) => {
+    tt += dt; est.t = tt; const { W, H } = g, k = Math.min(1, tt / DUR), ly = .97 - .9 * k, r = raio(); n = 0;
+    fundo(g, PEDRA, .45); const ca = cx.createLinearGradient(W / 2 - 60, 0, W / 2 + 60, 0); ca.addColorStop(0, 'rgba(230,205,160,0)'); ca.addColorStop(.5, 'rgba(230,205,160,.10)'); ca.addColorStop(1, 'rgba(230,205,160,0)'); cx.fillStyle = ca; cx.fillRect(W / 2 - 60, 0, 120, H);
+    for (const p of gente) { const x = X(p), y = Y(p), preso = seg && Math.hypot(x - px, y - py) < r; if (p.de > 0) {
+        let v = 0; if (p.y > ly - .02) v += 1.1; let viz = 0; for (const q of gente) if (q.de <= 0 && Math.abs(q.y - p.y) < .13 && Math.sign(q.u) === Math.sign(p.u) && Math.hypot(X(q) - x, Y(q) - y) < Math.min(W, H) * .13) viz++; v += Math.min(.8, viz * .16); if (preso) v *= k >= 1 ? .5 : .04; if (k >= 1) v = preso ? .27 : v + 1.4;
+        p.de = Math.max(0, p.de - v * dt); if (p.de <= 0 && tt - ultSom > .5) { ultSom = tt; Som.sfx('multidao-vira', .45); } }
+      if (p.de > 0) { n++; luz(cx, x, y, (preso ? 15 : 11) * (.8 + .2 * p.de), (.45 + .5 * p.de) * (.85 + .15 * Math.sin(tt * 4 + p.f)) + (preso ? .2 : 0)); } else luz(cx, x, y, 7, .45, 'brasa'); }
+    luz(cx, W / 2, ly * H, 34, .95); fala(g, 'Laura', .9, ly - .06 < .03 ? .1 : ly - .06);
+    if (px > -900) { cx.strokeStyle = `rgba(255,232,190,${seg ? .75 : .3})`; cx.lineWidth = seg ? 2.5 : 1.5; cx.beginPath(); cx.arc(px, py, r, 0, 6.283); cx.stroke(); maoDe(cx, px, py, r * 1.7, 0, seg ? .5 : .35, px > W / 2); }
+    if (k >= 1 && est.nc == null) est.nc = n;
+    if (k >= 1 && !n) { fimT += dt; if (fimT > 1.4) return true; }
+  });
+  g.fecha(); return { t: Math.round(tt * 10) / 10, naChegada: est.nc || 0 };
+}
 // ---------------------------------------------------------------- o campo de Redom na Visão da Mesa (só luzes, feitas no código)
 function campo(cv, n) {
   const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d;
@@ -252,53 +232,6 @@ function campo(cv, n) {
     if (vivo) requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
-}
-
-// ---------------------------------------------------------------- e01 · segurar a cidade
-// Laura atravessa a praça de baixo para cima. Quem ela passa vira as costas. Quem está debaixo da mão
-// do jogador continua de frente. No fim, viram-se também esses.
-async function cidade({ Som }) {
-  const { o, cx } = tela('mg-cidade');
-  const pt = L() === 'pt';
-  await intro(o, pt ? ['A praça', 'Laura atravessa a praça, de baixo para cima. Quem ela passa vira as costas para ela.', 'Segure o botão do mouse (ou o dedo) sobre as pessoas: quem estiver debaixo da sua mão continua de frente para Laura. Você pode levar a mão para outro grupo.']
-    : ['The square', 'Laura crosses the square, from bottom to top. Whoever she passes turns their back on her.', 'Hold the mouse button (or your finger) over the people: whoever is under your hand keeps facing Laura. You can move your hand to another group.']);
-  const W = innerWidth, H = innerHeight, gente = [], RM = Math.min(W, H) * .13;
-  for (let k = 0; k < 120; k++) { const lado = k % 2 ? 1 : -1; gente.push({ x: W / 2 + lado * (70 + Math.random() * W * .3), y: H * .14 + Math.random() * H * .76, virado: 0 }); }
-  let dedo = null, mx = -999, my = -999;
-  o.addEventListener('pointerdown', (e) => { dedo = true; mx = e.clientX; my = e.clientY; });
-  o.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; });
-  const solta = () => { dedo = false; }; o.addEventListener('pointerup', solta); o.addEventListener('pointercancel', solta);
-  const DUR = 12;
-  await new Promise((res) => {
-    const t0 = performance.now(); let viradas = 0, fimT = null;
-    const f = (now) => {
-      const t = (now - t0) / 1000 * VEL();
-      const ly = H * (.95 - .9 * Math.min(1, t / DUR));   // onde Laura está
-      cx.fillStyle = '#0c0b0d'; cx.fillRect(0, 0, W, H);
-      cx.fillStyle = 'rgba(200,180,140,.12)'; cx.fillRect(W / 2 - 34, 0, 68, H);
-      const fim = t > DUR;
-      for (const g of gente) {
-        const debaixo = dedo && Math.hypot(g.x - mx, g.y - my) < RM;
-        const passou = g.y > ly - 10;
-        if ((fim ? true : passou && !debaixo) && g.virado < 1) { g.virado = Math.min(1, g.virado + .04); if (g.virado >= 1) { viradas++; if (viradas % 10 === 0) Som.sfx('multidao-vira', .5); } }
-        // de frente: rosto claro virado para o caminho; de costas: cabeça escura
-        const frente = g.virado < .5, dir = g.x < W / 2 ? 1 : -1;
-        cx.fillStyle = frente ? (debaixo ? 'rgba(250,215,140,1)' : 'rgba(215,200,175,.95)') : 'rgba(70,68,72,.95)';
-        cx.beginPath(); cx.arc(g.x, g.y - 12, 7, 0, 6.283); cx.fill(); cx.fillRect(g.x - 7, g.y - 5, 14, 20);
-        if (frente) { cx.fillStyle = 'rgba(30,20,10,.95)'; cx.fillRect(g.x + dir * 2, g.y - 14, 2, 2); cx.fillRect(g.x + dir * 5, g.y - 14, 2, 2); }
-        else { cx.fillStyle = 'rgba(25,22,25,1)'; cx.beginPath(); cx.arc(g.x, g.y - 13, 7, Math.PI, 2 * Math.PI); cx.fill(); }
-      }
-      // Laura
-      cx.fillStyle = '#d9b46a'; cx.shadowColor = '#d9b46a'; cx.shadowBlur = 14; cx.beginPath(); cx.arc(W / 2, Math.max(H * .05, ly), 8, 0, 6.283); cx.fill(); cx.shadowBlur = 0;
-      cx.font = '12px Jost, sans-serif'; cx.textAlign = 'center'; cx.fillStyle = '#d9b46a'; cx.fillText('Laura', W / 2, Math.max(H * .05, ly) + 24);
-      // a mão
-      if (mx > -999) { cx.strokeStyle = dedo ? 'rgba(255,235,190,.85)' : 'rgba(235,225,200,.35)'; cx.lineWidth = dedo ? 3 : 1.5; cx.setLineDash(dedo ? [] : [6, 6]); cx.beginPath(); cx.arc(mx, my, RM, 0, 6.283); cx.stroke(); cx.setLineDash([]); if (dedo) { cx.fillStyle = 'rgba(255,235,190,.12)'; cx.fill(); } }
-      if (fim && gente.every((g) => g.virado >= 1)) { if (!fimT) fimT = now; if (now - fimT > 900) return res(); }
-      requestAnimationFrame(f);
-    };
-    requestAnimationFrame(f);
-  });
-  o.fechar();
 }
 
 window.JOGOS11 = { duasMaos, vela, campo, cidade };

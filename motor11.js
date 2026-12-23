@@ -8,9 +8,13 @@
 const $ = (s, r = document) => r.querySelector(s);
 const D = window.CAP11_DADOS, COND = window.CAP11_COND;
 const P = D.paginas;
-const SAVE = 'livro_cap11';
-let LANG = 'pt'; try { LANG = localStorage.getItem('livro_lang') || 'pt'; } catch (e) {}
-const U = (k) => UI11[LANG][k] || UI11.pt[k] || k;
+const TESTE = !!window.__TESTE11;       // ?teste=1: salvamento à parte; nada vai para os outros capítulos
+const SAVE = 'livro_cap11' + (TESTE ? '_teste' : '');
+let LANG = 'en'; try { LANG = localStorage.getItem('livro_lang') || 'en'; } catch (e) {}   // como nos outros capítulos: abre em inglês
+const TOQUE = matchMedia('(pointer: coarse)').matches;
+const TELA_PEQ = matchMedia('(max-width: 900px), (max-height: 500px)').matches;   // recebe as imagens leves
+const POUPA = !!(navigator.connection && navigator.connection.saveData);          // economia de dados: sem vídeo de fundo
+const U = (k) => (TOQUE ? null : (UI11.mouse || {})[LANG] && UI11.mouse[LANG][k]) || UI11[LANG][k] || UI11.pt[k] || k;
 const tr = (o) => preencher(LANG === 'en' && o.en ? o.en : o.pt, LANG);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms / (window.__RAPIDO || 1)));
@@ -28,10 +32,10 @@ const pagVale = (p) => !p.se || (() => { try { return !!new Function('return ' +
 
 // ---------------------------------------------------------------- som
 const Som = {
-  ligado: true, leito: null, leitoSrc: '', voz: null,
+  vivos: new Set(), ligado: true, leito: null, leitoSrc: '', voz: null,
   tocar(src, vol = 1, alt) {
     if (!this.ligado || !src) return null;
-    const a = new Audio(src); a.volume = vol;
+    const a = new Audio(src); a.volume = vol; this.vivos.add(a); a.addEventListener('ended', () => this.vivos.delete(a), { once: true });
     a.addEventListener('error', () => { if (alt) { a.src = alt; a.play().catch(() => {}); } }, { once: true });
     a.play().catch(() => {}); return a;
   },
@@ -78,18 +82,29 @@ const bg = $('#bg'); let bgChave = '', bgVideo = null;
 function imagemCom(nome) {
   return new Promise((res) => {
     if (!nome) return res(null);
-    const i = new Image(); i.onload = () => res(i.src);
-    i.onerror = () => { const p = MIDIA.prov[nome]; if (!p) return res(null); const j = new Image(); j.onload = () => res(j.src); j.onerror = () => res(null); j.src = 'assets/images/prov/' + p + '.jpg'; };
-    i.src = MIDIA.img(nome);
+    const i = new Image(); i.onload = () => res(i.src); let leve = TELA_PEQ;
+    i.onerror = () => { if (leve) { leve = false; i.src = MIDIA.img(nome); return; } const p = MIDIA.prov[nome]; if (!p) return res(null); const j = new Image(); j.onload = () => res(j.src); j.onerror = () => res(null); j.src = 'assets/images/prov/' + p + '.jpg'; };
+    i.src = leve ? 'assets/images/m/' + nome + '.webp' : MIDIA.img(nome);
   });
 }
+// o foco: onde está o assunto (0 a 1). O recorte sai da conta, em qualquer tamanho de tela.
+function focoDe(n, layer) {
+  const a = MIDIA.assunto[n]; const c = a == null ? .5 : Array.isArray(a) ? a[0] : a, prop = Array.isArray(a) ? a[1] : 16 / 9;
+  const r = layer.getBoundingClientRect(), f = Math.min(1, (r.width / Math.max(1, r.height)) / prop);
+  return f > .995 ? '50%' : (clamp((c - f / 2) / (1 - f), 0, 1) * 100).toFixed(1) + '%';
+}
+function foca(layer) { if (layer._f) layer.style.setProperty('--foco', focoDe(layer._f, layer)); }
+addEventListener('resize', () => [...bg.children].forEach(foca));
+// o painel de texto fica do lado oposto ao assunto da primeira imagem da página, e não muda no meio dela
+function ladoDoTexto(n) { const a = MIDIA.assunto[n], c = a == null ? .5 : Array.isArray(a) ? a[0] : a; document.body.classList.toggle('lado-e', c > .56); document.body.classList.toggle('lado-d', c <= .56); document.body.classList.toggle('meio', c > .4 && c <= .56); }
 async function fundo(nome, video, opts = {}) {
+  if (POUPA) video = null;
   const chave = nome + '|' + (video || '') + '|' + (opts.arrasto ? 'a' : '');
   if (chave === bgChave) return; bgChave = chave;
-  const layer = document.createElement('div'); layer.className = 'bg-layer';
+  const layer = document.createElement('div'); layer.className = 'bg-layer' + (document.body.classList.contains('meio') ? ' meio' : ''); layer._f = video ? 'v:' + video : nome;
   const troca = () => {
     if (layer.classList.contains('on') || bgChave !== chave) return;
-    bg.appendChild(layer); requestAnimationFrame(() => layer.classList.add('on'));
+    bg.appendChild(layer); foca(layer); requestAnimationFrame(() => layer.classList.add('on'));
     [...bg.children].filter((c) => c !== layer).forEach((c) => { c.classList.remove('on'); setTimeout(() => c.remove(), 1400); });
   };
   bgVideo = null;
@@ -102,7 +117,7 @@ async function fundo(nome, video, opts = {}) {
   const v = document.createElement('video'); v.muted = !(opts.som && Som.ligado); v.volume = .9; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
   v.loop = !opts.arrasto && !opts.umaVez; v.autoplay = !opts.arrasto;
   layer.appendChild(v); bgVideo = v;
-  const reserva = async () => { const src = await imagemCom(nome); if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio'); troca(); };
+  const reserva = async () => { layer._f = nome; const src = await imagemCom(nome); if (src) layer.style.backgroundImage = `url("${src}")`; else layer.classList.add('vazio'); troca(); };
   const espera = setTimeout(() => { if (!v.classList.contains('on')) reserva(); }, 4000);
   v.addEventListener('error', () => { clearTimeout(espera); v.remove(); if (bgVideo === v) bgVideo = null; reserva(); if (opts.semVideo) opts.semVideo(); }, { once: true });
   v.addEventListener('loadeddata', () => { clearTimeout(espera); v.classList.add('on'); troca(); }, { once: true });
@@ -161,7 +176,7 @@ function rotulo(l) {
   const n = l.nome || ''; return LANG === 'en' ? NOMES_EN[n] || n : n;
 }
 function linhaEl(l) {
-  const el = document.createElement('div'); el.className = 'ln ln-' + l.quem;
+  const el = document.createElement('div'); el.className = 'ln ln-' + l.quem; el._l = l;
   const r = rotulo(l); if (r) { const h = document.createElement('span'); h.className = 'quem'; h.textContent = r; el.appendChild(h); }
   const p = document.createElement('p'); p.textContent = tr(l); el.appendChild(p);
   return el;
@@ -170,14 +185,17 @@ function mostraLinha(l) {
   [...texto.children].forEach((c, k, a) => { if (k < a.length - 3) c.classList.add('velho'); });
   while (texto.children.length > 7) texto.firstChild.remove();
   const el = linhaEl(l); texto.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
-  texto.scrollTop = texto.scrollHeight;
+  noFim();
   if (l.voz && !st.pularVoz) Som.fala(l.voz); st.pularVoz = false;
   if (l.quem === 'esmer') document.body.classList.add('esmer-fala'), setTimeout(() => document.body.classList.remove('esmer-fala'), 2400);
   if (l.voz === 'D48') st.f.esmerNome = true;
 }
-let esperaToque = null;
+// a última linha está sempre à vista: ao chegar, ao abrir as opções e ao virar o celular
+const noFim = () => { const u = texto.lastElementChild; if (!u) return; texto.scrollTop = u.offsetHeight > texto.clientHeight ? u.offsetTop - texto.offsetTop : texto.scrollHeight; };
+new ResizeObserver(() => noFim()).observe(texto);
+let esperaToque = null, rotAtual = 'cont';
 function toque(rot) {
-  bProx.textContent = rot || U('cont'); bProx.classList.remove('hide');
+  rotAtual = rot || 'cont'; bProx.textContent = U(rotAtual); bProx.classList.remove('hide');
   return new Promise((res) => { esperaToque = () => { esperaToque = null; bProx.classList.add('hide'); res(); }; });
 }
 bProx.addEventListener('click', (e) => { e.stopPropagation(); esperaToque && esperaToque(); });
@@ -234,7 +252,7 @@ function retirar() {
     const move = (e) => { if (x0 == null || fim) return; const w = tr0.clientWidth - m.clientWidth; const dx = clamp(e.clientX - x0, 0, w); m.style.transform = `translateX(${dx}px)`; if (dx >= w * .92) { fim = true; Som.sfx('mao-recua', .7); o.fechar(); setTimeout(res, 350); } };
     m.addEventListener('pointerdown', (e) => { x0 = e.clientX; m.setPointerCapture(e.pointerId); });
     m.addEventListener('pointermove', move);
-    m.addEventListener('pointerup', () => { if (!fim) { x0 = null; m.style.transform = ''; } });
+    ['pointerup', 'pointercancel'].forEach((ev) => m.addEventListener(ev, () => { if (!fim) { x0 = null; m.style.transform = ''; } }));
     m.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !fim) { fim = true; o.fechar(); setTimeout(res, 350); } });
   });
 }
@@ -283,7 +301,7 @@ const GESTO = {
       let x0 = null, fim = false;
       pux.addEventListener('pointerdown', (e) => { x0 = e.clientX - k * (tri.clientWidth - pux.clientWidth); pux.setPointerCapture(e.pointerId); });
       pux.addEventListener('pointermove', (e) => { if (x0 == null || fim) return; const w = tri.clientWidth - pux.clientWidth; k = clamp((e.clientX - x0) / w, 0, 1); pux.style.transform = `translateX(${k * w}px)`; aplica(); if (k >= .98) { fim = true; if (vid && !abrir) { alvoV = vid.duration; } Som.sfx(abrir ? 'porta-luz' : 'porta-fecha', .8); setTimeout(() => { o.fechar(); res(); }, 600); } });
-      pux.addEventListener('pointerup', () => { x0 = null; });
+      pux.addEventListener('pointerup', () => { x0 = null; }); pux.addEventListener('pointercancel', () => { x0 = null; });
       pux.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'Enter') { k = Math.min(1, k + .1); const w = tri.clientWidth - pux.clientWidth; pux.style.transform = `translateX(${k * w}px)`; aplica(); if (k >= .98 && !fim) { fim = true; setTimeout(() => { o.fechar(); res(); }, 600); } } });
     });
   },
@@ -301,7 +319,7 @@ const GESTO = {
     const b = $('.g-sobe', o), ds = [...o.querySelectorAll('.degraus i')];
     for (let k = 0; k < passos.length; k++) {
       await new Promise((r) => b.addEventListener('click', r, { once: true }));
-      ds[k].classList.add('pisado'); Som.sfx('degrau', .8); Som.tom(90 - k * 6, .5, .05, 'triangle');
+      ds[k].classList.add('pisado'); document.body.dataset.degrau = k + 1; document.body.style.setProperty('--deg', k + 1); Som.sfx('degrau', .8); Som.tom(90 - k * 6, .5, .05, 'triangle');
       mostraLinha(passos[k]);
     }
     Som.sfx('dobradica', .8); await sleep(700); o.fechar();
@@ -326,10 +344,15 @@ const GESTO = {
     await new Promise((r) => ok.addEventListener('click', r, { once: true }));
     o.fechar(); await sleep(400);
   },
-  async cidade() { await window.JOGOS11.cidade({ Som }); await sleep(400); },
+  async cidade() { fundoPara(true); const luz = await acesa(); await window.JOGOS11.cidade({ Som }); if (luz) luz.release().catch(() => {}); fundoPara(false); await sleep(400); },
 };
 
+// durante um jogo, o vídeo de fundo para e a tela do celular não apaga
+function fundoPara(sim) { if (!bgVideo) return; if (sim) bgVideo.pause(); else if (bgVideo.loop) bgVideo.play().catch(() => {}); }
+async function acesa() { try { return await navigator.wakeLock.request('screen'); } catch (e) { return null; } }
+
 // ---------------------------------------------------------------- a Visão da Mesa
+const EM_PE = { 'Goelas': [72, 60], 'A coluna, no vale': [68, 44], 'A coluna': [74, 44], 'Redom': [36, 26], 'Alvena': [14, 44], 'A estrada': [70, 48] };
 const LUGAR = { 'Goelas': [64, 50], 'A coluna, no vale': [76, 56], 'A coluna': [72, 46], 'Redom': [40, 28], 'Alvena': [16, 34], 'A estrada': [56, 40] };
 async function visao(it, pagId) {
   const o = overlay('ov-visao');
@@ -340,9 +363,10 @@ async function visao(it, pagId) {
   const vis = it.chamas.filter((c) => vale(c.se));
   const porLugar = {};
   vis.forEach((c, k) => {
-    const n = (porLugar[c.g] = (porLugar[c.g] || 0) + 1) - 1; const base = LUGAR[c.g] || [50, 50];
+    const n = (porLugar[c.g] = (porLugar[c.g] || 0) + 1) - 1; const pe = innerHeight > innerWidth, base = (pe ? EM_PE : LUGAR)[c.g] || [50, 50];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'flama' + (c.apagada ? ' apagada' : '');
-    b.style.left = (base[0] + (n % 2 ? 6 : -6) * Math.ceil(n / 2)) + '%'; b.style.top = (base[1] + (n % 2 ? -3 : 3) * Math.ceil(n / 2)) + '%';
+    const pX = Math.max(6, (pe ? 4400 : 5700) / innerWidth), pY = pe ? Math.max(3, 3600 / innerHeight) : 3;   // no mínimo 57 px entre duas chamas
+    b.style.left = clamp(base[0] + (n % 2 ? pX : -pX) * Math.ceil(n / 2), 3300 / innerWidth, 100 - 3300 / innerWidth) + '%'; b.style.top = (base[1] + (n % 2 ? -pY : pY) * Math.ceil(n / 2)) + '%';
     b.setAttribute('aria-label', tr(c.quem));
     b.addEventListener('click', () => {
       b.classList.add('tocada'); Som.tom(c.apagada ? 70 : 220, .5, .04);
@@ -357,22 +381,22 @@ async function visao(it, pagId) {
 
 // ---------------------------------------------------------------- escolhas
 async function escolha(it, fila, pag) {
-  await toque(U('prox'));
+  await toque('prox');
   const feitas = []; const multi = it.multi || 1;
   for (let rodada = 0; rodada < multi; rodada++) {
     const ops = it.opcoes.filter((o) => vale(o.se) && !feitas.includes(o.k));
     if (!ops.length) break;
-    escolhaEl.innerHTML = `<p class="esc-tit">${LANG === 'en' ? it.en : it.pt}</p>`;
+    escolhaEl.innerHTML = `<p class="esc-tit">${LANG === 'en' ? it.en : it.pt}</p>`; escolhaEl._it = it; escolhaEl.classList.toggle('curtas', ops.length > 3 && !ops.some((o) => o.virtude));
     const escolhida = await new Promise((res) => {
       ops.forEach((op) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'op' + (op.virtude ? ' op-v' : '') + (op.k === 'calar' ? ' op-calar' : '');
+        const b = document.createElement('button'); b.type = 'button'; b._op = op; b.className = 'op' + (op.virtude ? ' op-v' : '') + (op.k === 'calar' ? ' op-calar' : '');
         if (op.virtude) { const v = document.createElement('span'); v.className = 'vir'; v.textContent = LANG === 'en' ? op.virtudeEn || op.virtude : op.virtude; b.appendChild(v); }
-        const t = document.createElement('span'); t.className = 'frase'; t.textContent = LANG === 'en' ? op.en : op.pt; b.appendChild(t);
+        const t = document.createElement('span'); t.className = 'frase'; t.textContent = tr(op); b.appendChild(t);
         b.addEventListener('click', () => res(op)); escolhaEl.appendChild(b);
       });
-      escolhaEl.classList.remove('hide');
+      escolhaEl.classList.remove('hide'); document.body.classList.add('escolhendo'); noFim(); escolhaEl.scrollTop = 0;
     });
-    escolhaEl.classList.add('hide'); escolhaEl.innerHTML = '';
+    escolhaEl.classList.add('hide'); escolhaEl.innerHTML = ''; document.body.classList.remove('escolhendo');
     feitas.push(escolhida.k);
     if (multi > 1) { st.escolhas[it.id] = feitas.slice(); if (it.id === 'olhares') { st.olhando = escolhida.k; fundo(MIDIA.imgDaPagina(pag), null); } }
     else st.escolhas[it.id] = escolhida.k;
@@ -403,17 +427,19 @@ async function cartao(p) {
   const sp = [...c.querySelectorAll('.insc span')];
   Som.fala(p.voz);
   for (let k = 0; k < sp.length; k++) { sp[k].classList.add('on'); await sleep(70); }
-  await toque(U('cont'));
+  await toque('cont');
   c.classList.add('hide');
 }
 async function pagina(p) {
-  texto.innerHTML = ''; escolhaEl.classList.add('hide'); document.body.dataset.pag = p.id;
+  texto.innerHTML = ''; escolhaEl.classList.add('hide'); document.body.dataset.pag = p.id; delete document.body.dataset.degrau;
   if (p.cartao) return cartao(p);
   const gestoPorta = (p.itens || []).some((x) => x.t === 'gesto' && (x.g === 'porta' || x.g === 'abrir'));
   const umaVez = p.id === 'e05';
   let semSopro = false;   // e05: o som do sopro vem do próprio vídeo; se o vídeo faltar, toca o efeito
   // o vídeo do começo da página (alguns entram só numa linha: ver MIDIA.porLinha)
   const vid0 = MIDIA.videoInicial ? MIDIA.videoInicial(p) : p.video;
+  ladoDoTexto(vid0 && !POUPA ? 'v:' + vid0 : MIDIA.imgDaPagina(p));
+  const seg = P[st.i + 1]; if (seg && seg.img && !seg.se) setTimeout(() => imagemCom(MIDIA.imgDaPagina(seg)), 1200);   // só a próxima
   await fundo(MIDIA.imgDaPagina(p), vid0, { arrasto: gestoPorta, umaVez, depois: umaVez ? { img: MIDIA.imgDaPagina(p) } : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
   if (p.id === 'e06') st.f.e06Esmer = 0;
   if (p.zona) Som.zona(p.zona); else if (['d06', 'e05', 'e07'].includes(p.id)) Som.zona(null);
@@ -441,7 +467,9 @@ async function pagina(p) {
       if (it.id === 'ultima') return 'ultima';
     } else if (it.t === 'gesto') { await GESTO[it.g](it, fila);
     } else if (it.t === 'jogo') {
-      const r = await window.JOGOS11[it.j]({ noite: it.noite, U, Som, LANG, sobreviventes: sobreviventes() }); st.jogos[it.j + (it.noite || '')] = r;
+      fundoPara(true); const luz = await acesa();
+      const r = await window.JOGOS11[it.j]({ noite: it.noite, U, Som, LANG, sobreviventes: sobreviventes() }); st.jogos[it.j + (it.noite || '')] = r; if (luz) luz.release().catch(() => {}); fundoPara(false);
+      if (r && r.chama) mudaChama(r.chama);
     } else if (it.t === 'visao') { await visao(it, p.id); }
   }
   return null;
@@ -471,6 +499,7 @@ async function gameOver() {
   if (escolheu === 'a07') { st.i = idx('a07'); document.body.classList.add('fios'); } else st.i = 0;
 }
 function gravaEstado() {
+  if (TESTE) return;
   try { const e = JSON.parse(localStorage.getItem('aqv_estado') || '{}'); e.cap11 = estadoFinal(); localStorage.setItem('aqv_estado', JSON.stringify(e)); } catch (x) {}
 }
 function telaFim() {
@@ -492,7 +521,7 @@ async function loop() {
     if (r === 'fim') break;
     if (r === 'ultima') { st.i++; continue; }
     if (p.cartao || !(p.itens || []).length) { st.i++; continue; }
-    await toque(U('prox'));
+    await toque('prox');
     Som.sfx('pagina', .4); st.i++;
   }
   telaFim();
@@ -518,7 +547,23 @@ function aplicaIdioma() {
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR'; $('#bLang').textContent = LANG === 'en' ? 'PT' : 'EN';
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = U(el.dataset.i); });
 }
-$('#bLang').onclick = () => { LANG = LANG === 'en' ? 'pt' : 'en'; try { localStorage.setItem('livro_lang', LANG); } catch (e) {} aplicaIdioma(); };
+$('#bLang').onclick = () => { LANG = LANG === 'en' ? 'pt' : 'en'; try { localStorage.setItem('livro_lang', LANG); } catch (e) {} aplicaIdioma(); refazTexto(); };
+// trocar de língua no meio da tela troca também o que já está escrito nela
+function refazTexto() {
+  if (!st) return;
+  [...texto.children].forEach((el) => { const n = linhaEl(el._l); el.innerHTML = n.innerHTML; });
+  if (escolhaEl._it) { const t = $('.esc-tit', escolhaEl); if (t) t.textContent = LANG === 'en' ? escolhaEl._it.en : escolhaEl._it.pt; }
+  escolhaEl.querySelectorAll('.op').forEach((b) => { const o = b._op, v = $('.vir', b); if (v) v.textContent = LANG === 'en' ? o.virtudeEn || o.virtude : o.virtude; $('.frase', b).textContent = tr(o); });
+  bProx.textContent = U(rotAtual); noFim();
+}
+// aba escondida, ligação, tela bloqueada: som e vídeo param e voltam de onde pararam (o relógio dos jogos para em jogos11.js)
+let parados = [];
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    parados = [...Som.vivos, Som.leito, bgVideo].filter((m) => m && !m.paused && !m.ended); parados.forEach((m) => m.pause());
+    if (Som.ctx && Som.ctx.state === 'running') Som.ctx.suspend().catch(() => {});
+  } else { parados.forEach((m) => m.play().catch(() => {})); parados = []; if (Som.ctx && Som.ctx.state === 'suspended') Som.ctx.resume().catch(() => {}); }
+});
 $('#bSom').onclick = () => { Som.ligado = !Som.ligado; $('#bSom').classList.toggle('off', !Som.ligado); if (!Som.ligado && Som.leito) Som.leito.pause(); else if (Som.leito) Som.leito.play().catch(() => {}); };
 aplicaIdioma();
 const salvo = carregar();

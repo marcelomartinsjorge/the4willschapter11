@@ -48,7 +48,7 @@ function faixa() { return CAP11.faixaDe(st ? st.chama : 7); }
 
 // ---------------------------------------------------------------- textos com lacunas
 function preencher(t, lang) {
-  const nomes = inocentes().map((x) => (lang === 'en' ? x.en || x.pt : x.pt) || '').filter(Boolean).map((n, k) => (k > 0 ? n.replace(/^A Nymae$/, 'a Nymae').replace(/^The Nymae$/, 'the Nymae') : n));
+  const nomes = inocentes().map((x) => (lang === 'en' ? x.en || x.pt : x.pt) || '').filter(Boolean).map((n) => n.replace(/^A Nymae$/, 'a Nymae').replace(/^The Nymae$/, 'the Nymae'));
   const humanos = inocentesHumanos().map((x) => (lang === 'en' ? x.en || x.pt : x.pt));
   const junta = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + (lang === 'en' ? ' and ' : ' e ') + a[a.length - 1]);
   return String(t)
@@ -72,6 +72,14 @@ const MIDIA = {
     'e03-pedra': 'a06-templo', 'e04b-cavaleiro': 'cavaleiro-sombra', 'e05-sopro-cavaleiro': 'a06-templo', 'e05-sopro-pedra': 'a06-templo',
     'e06-corredor-templo': 'a06-templo', 'codex-lei-portao': 'codex-goelas', 'codex-esmer': 'a06-templo', 'codex-alvena': 'a05-deixar',
     'vontade-thrym': 'mesa-figuras', 'vontade-aelith': 'mesa-figuras',
+  },
+  // onde está o assunto de cada imagem e vídeo (v:), de 0 (esquerda) a 1 (direita); [x, proporção] quando não é 16:9
+  assunto: {
+    'a02-cadeiras': .5, 'a03-tres-fios': .55, 'a05-porta-luz': .72, 'a06-borda': .2, 'a06-templo': .66, 'a07-laura-noite': .32, 'b02-tumulos': .66, 'b03-lista': .5, 'c01-tigela': .36,
+    'c03-berco': .36, 'c04-soldado': .45, 'c05-culpa': .58, 'c08-varr': .38, 'c11-estrada': .67, 'capital-velas': .62, 'cavaleiro-sombra': [.66, 2.33], 'd03-lei': .6, 'd05-escada': .34, 'd06-quarto': .76,
+    'd06b-carta': .57, 'd07-abraco': .3, 'd07-fria': .36, 'dolores-maos': [.62, 1.5], 'e01-praca': .42, 'e02-templo-laura': .7, 'e04b-cavaleiro': .62, 'e05-sopro-cavaleiro': .4, 'e05-sopro-pedra': .36, 'e06-corredor-templo': .57,
+    'estrada-volta': .45, 'f13-joseph': .52, 'f13-posto': .65, 'goelas-alto': .64, 'jardim-ronda': [.8, .667], 'maos-empunhadura': [.52, 2.33], 'menina-dormindo': [.74, 2.33], 'menina-janela': [.74, 2.33], 'porta-entreaberta': [.58, 2.33],
+    'v:coluna-volta': .42, 'v:dolores-maos': .55, 'v:espada-laura': .36, 'v:porta-luz-fecha': .73, 'v:praca-costas': .42,
   },
   // a imagem da página pode mudar com a rota
   imgDaPagina(p) {
@@ -119,6 +127,7 @@ const MIDIA = {
 
 // ---------------------------------------------------------------- textos da interface
 const UI11 = {
+  mouse: { pt: { carta: 'Segure o botão e passe o mouse na carta.', subir: 'Clique para subir.', visao: 'Clique nas chamas.' }, en: { carta: 'Hold the button and run the mouse over the letter.', subir: 'Click to climb.', visao: 'Click the flames.' } },   // no computador
   pt: { capitulo: 'Capítulo XI', titulo: 'Rêghos, a Vontade da Ordem', sub: 'O Cavaleiro e a Juíza', fone: 'Use fones. O capítulo tem voz.', comecar: 'Começar', continuar: 'Continuar de onde parei',
     prox: 'Próxima', cont: 'Continuar', pensa: 'pensa', laura: 'Laura pensa', outraVoz: 'Outra voz', esmer: 'Esmér', ouve: 'Minha escolhida ouve.', vacila: 'Minha escolhida vacila.',
     segure: 'Segure a palavra até ela acender.', retirar: 'Arraste a mão para fora da mesa.', maos: 'Segure para pôr as mãos na mesa.', porta: 'Arraste a porta.', subir: 'Toque para subir.',
