@@ -50,6 +50,7 @@ const Som = {
     return a;
   },
   zona(z) {
+    this.zonaAtual = z;
     const src = MIDIA.zona(z);
     if (src === this.leitoSrc) return;
     this.leitoSrc = src;
@@ -121,6 +122,7 @@ async function fundo(nome, video, opts = {}) {
   const espera = setTimeout(() => { if (!v.classList.contains('on')) reserva(); }, 4000);
   v.addEventListener('error', () => { clearTimeout(espera); v.remove(); if (bgVideo === v) bgVideo = null; reserva(); if (opts.semVideo) opts.semVideo(); }, { once: true });
   v.addEventListener('loadeddata', () => { clearTimeout(espera); v.classList.add('on'); troca(); }, { once: true });
+  if (opts.inicio) v.addEventListener('loadedmetadata', () => { try { v.currentTime = opts.inicio * v.duration; } catch (e) {} }, { once: true });
   v.src = MIDIA.video(video);
   if (opts.depois) v.addEventListener('ended', () => { if (bgVideo !== v) return; typeof opts.depois === 'string' ? fundo(nome, opts.depois) : fundo(opts.depois.img, null); }, { once: true });
   if (opts.som) v.addEventListener('ended', () => { v.muted = true; }, { once: true });
@@ -181,12 +183,20 @@ function linhaEl(l) {
   const p = document.createElement('p'); p.textContent = tr(l); el.appendChild(p);
   return el;
 }
+// os efeitos presos à linha (MIDIA.somDaLinha): entram com ela e, se forem compridos, saem quando a próxima chega
+let cortaveis = [];
+function sonsDaLinha(l) {
+  cortaveis.forEach((a) => Som.fade(a, 0, 700).then(() => a.pause())); cortaveis = [];
+  const pg = document.body.dataset.pag;
+  for (const [p, onde, fx, vol, atraso, corta] of MIDIA.somDaLinha) if (p === pg && (l.voz === onde || l.pt.includes(onde))) setTimeout(() => { if (document.body.dataset.pag !== pg) return; const a = Som.sfx(fx, vol); if (a && corta) cortaveis.push(a); }, atraso / (window.__RAPIDO || 1));
+}
 function mostraLinha(l) {
   [...texto.children].forEach((c, k, a) => { if (k < a.length - 3) c.classList.add('velho'); });
   while (texto.children.length > 7) texto.firstChild.remove();
   const el = linhaEl(l); texto.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
   noFim();
   if (l.voz && !st.pularVoz) Som.fala(l.voz); st.pularVoz = false;
+  sonsDaLinha(l);
   if (l.quem === 'esmer') document.body.classList.add('esmer-fala'), setTimeout(() => document.body.classList.remove('esmer-fala'), 2400);
   if (l.voz === 'D48') st.f.esmerNome = true;
 }
@@ -200,7 +210,19 @@ function toque(rot) {
 }
 bProx.addEventListener('click', (e) => { e.stopPropagation(); esperaToque && esperaToque(); });
 $('#palco').addEventListener('click', (e) => { if (e.target.closest('#escolha,#cartao button')) return; esperaToque && esperaToque(); });
-addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && esperaToque && !document.body.classList.contains('overlay-on')) { e.preventDefault(); esperaToque(); } });
+// avançar: →, Espaço, Enter ou deslizar para a esquerda, na tela inteira. Quem escolheu um botão com Tab aciona o botão.
+let porTab = false;
+addEventListener('keydown', (e) => { if (e.key === 'Tab') porTab = true; }, true); addEventListener('pointerdown', () => { porTab = false; }, true);
+const livre = () => esperaToque && !document.body.classList.contains('overlay-on') && !$('.mg') && $('#codex').classList.contains('hide') && $('#capa').classList.contains('hide') && $('#fim').classList.contains('hide');
+addEventListener('keydown', (e) => {
+  if (!['ArrowRight', ' ', 'Enter'].includes(e.key) || !livre()) return;
+  if (porTab && e.key !== 'ArrowRight' && document.activeElement && document.activeElement.matches('button, a')) return;
+  e.preventDefault(); if (!e.repeat) esperaToque();
+});
+let sx = null, sy = 0, deslizou = 0;
+addEventListener('touchstart', (e) => { sx = null; if (e.touches.length !== 1 || !livre()) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', (e) => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (dx < -45 && Math.abs(dx) > Math.abs(dy) * 1.4 && livre()) { deslizou = performance.now(); esperaToque(); } }, { passive: true });
+addEventListener('click', (e) => { if (performance.now() - deslizou < 350) { e.stopPropagation(); e.preventDefault(); } }, true);   // o deslize não vale também como toque
 
 function aviso(t) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; $('#toasts').appendChild(el);
@@ -226,17 +248,60 @@ function segurar(alvo, ms, aoProgresso) {
   });
 }
 // a vontade dele: a frase na pedra acende sob o dedo
+// Parte II: segurar basta. Parte III: acende só a letra que está embaixo do dedo. Parte IV: a letra que ele larga esfria.
+const pesoDaPedra = () => ({ c: 1, d: 2 })[(document.body.dataset.pag || '')[0]] || 0;
+function percorrer(o, b, spans, esfria, aoTocar) {
+  return new Promise((res) => {
+    const letras = spans.filter((s) => s.textContent.trim()).map((s) => ({ s, h: 0, acesa: false })), pd = $('.pedra', o);
+    let dedo = null, tecla = false, cur = 0, t = 0, ult = null, fim = false;
+    // sem letra acesa para trás: a luz precisa de um instante sob o dedo, e a que ficou longe perde calor
+    const cor = (h) => { const m = (a, c, k) => a.map((v, i) => Math.round(v + (c[i] - v) * k)); const q = h < .5 ? m([74, 68, 60], [192, 138, 72], h * 2) : m([192, 138, 72], [255, 233, 176], h * 2 - 1); return `rgb(${q})`; };
+    const pega = (e) => { dedo = [e.clientX, e.clientY]; };
+    pd.classList.add('corre');
+    pd.addEventListener('pointerdown', (e) => { e.preventDefault(); pega(e); try { pd.setPointerCapture(e.pointerId); } catch (x) {} });
+    pd.addEventListener('pointermove', (e) => { if (dedo) { (e.getCoalescedEvents ? e.getCoalescedEvents() : []).forEach(pega); pega(e); } });
+    ['pointerup', 'pointercancel'].forEach((v) => pd.addEventListener(v, () => { dedo = null; }));
+    const kd = (e) => { if ((e.key === 'Enter' || e.key === ' ') && (tecla || !e.repeat)) { e.preventDefault(); tecla = true; } }, ku = () => { tecla = false; };
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+    let antes = null;
+    const quadro = (n) => {
+      if (fim) return; const dt = ult == null ? 0 : Math.min(.05, (n - ult) / 1000) * (window.__RAPIDO || 1); ult = n; t += (dedo || tecla) ? dt : 0;
+      const calmo = t > 8, sob = new Set();
+      if (dedo) {
+        const R = letras.map((l) => l.s.getBoundingClientRect()), linhas = [...new Set(R.map((r) => Math.round(r.top)))];
+        // o dedo pode correr em cima da frase ou logo embaixo dela, para não tapar o que acende
+        const topo = linhas.reduce((a, y) => (Math.abs(dedo[1] - 14 - y - R[0].height / 2) < Math.abs(dedo[1] - 14 - a - R[0].height / 2) ? y : a), linhas[0]);
+        const x0 = antes ? Math.min(antes[0], dedo[0]) : dedo[0], x1 = antes ? Math.max(antes[0], dedo[0]) : dedo[0];
+        if (dedo[1] > topo - 34 && dedo[1] < topo + R[0].height + 62) letras.forEach((l, i) => { if (Math.round(R[i].top) === topo) { const c = (R[i].left + R[i].right) / 2; if (c > x0 - 28 && c < x1 + 28) sob.add(l); } });
+        antes = dedo.slice();
+      } else antes = null;
+      if (tecla) { cur = (cur + dt * 13) % letras.length; for (let j = -1; j <= 1; j++) { const l = letras[Math.floor(cur) + j]; if (l) sob.add(l); } }
+      const ganho = calmo ? 14 : esfria ? 5.5 : 8, perde = calmo ? 0 : 1 / Math.max(5, letras.length * .26);
+      if (sob.size) aoTocar();
+      letras.forEach((l) => {
+        if (sob.has(l)) { l.h = Math.min(1, l.h + dt * ganho); if (l.h >= 1) l.acesa = true; }
+        else if (l.acesa) { if (esfria) { l.h -= dt * perde; if (l.h < .4) l.acesa = false; } }
+        else l.h = Math.max(0, l.h - dt * .1);
+        l.s.style.color = cor(l.h); l.s.style.textShadow = l.h > .45 ? `0 0 ${Math.round(14 * l.h)}px rgba(255,${Math.round(120 + 70 * l.h)},80,${(l.h * .8).toFixed(2)})` : '';
+      });
+      const falta = letras.find((l) => !l.acesa); letras.forEach((l) => l.s.classList.toggle('falta', l === falta && !sob.size));
+      if (!falta) { fim = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); spans.forEach((s) => { s.style.color = s.style.textShadow = ''; s.classList.remove('falta'); s.classList.add('acesa'); }); return res(); }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  });
+}
 async function querer(frase, virtude, voz, ficaNaPedra) {
+  const peso = ficaNaPedra ? 0 : pesoDaPedra();
   const o = overlay('ov-pedra');
-  o.innerHTML = `<div class="pedra"><p class="virtude">${virtude || ''}</p><button class="frase" type="button"></button><p class="dica">${U('segure')}</p></div>`;
+  o.innerHTML = `<div class="pedra"><p class="virtude">${virtude || ''}</p><button class="frase" type="button"></button><p class="dica">${U(peso ? 'corra' : 'segure')}</p></div>`;
   const b = $('.frase', o);
   [...frase].forEach((c) => { const s = document.createElement('span'); s.textContent = c; b.appendChild(s); });
   const spans = [...b.children];
   let tomou = false;
-  await segurar(b, 1500, (k) => {
-    const n = Math.round(k * spans.length); spans.forEach((s, j) => s.classList.toggle('acesa', j < n));
-    if (k > .05 && !tomou) { tomou = true; Som.sfx('palavra-acende', .7); Som.tom(70, 1.6, .05); }
-  });
+  const toma = () => { if (!tomou) { tomou = true; Som.sfx('palavra-acende', .7); Som.tom(70, 1.6, .05); } };
+  if (peso) { await percorrer(o, b, spans, peso === 2, toma); await sleep(260); }
+  else await segurar(b, 1500, (k) => { const n = Math.round(k * spans.length); spans.forEach((s, j) => s.classList.toggle('acesa', j < n)); if (k > .05) toma(); });
   Som.fala(voz);
   if (ficaNaPedra) { o.classList.add('esfria'); Som.sfx('palavra-esfria', .7); await sleep(2600); }
   else { o.classList.add('voa'); Som.sfx('vontade-chega', .7); await sleep(900); }
@@ -257,6 +322,52 @@ function retirar() {
   });
 }
 
+// ---------------------------------------------------------------- os gritos e a porta (a05, e04a, e04c)
+// A luz na fresta é a força de quem grita por ele. O grito passa por um filtro: quanto mais fechada a porta, mais longe e mais abafado.
+const Gritos = {
+  v: 0, no: null, el: null, vez: 0,
+  async comeca() {
+    this.para(); const vez = ++this.vez, src = MIDIA.sfx('gritos-cavaleiro'); this.v = .001;
+    try {
+      const C = Som.ctx = Som.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (C.state === 'suspended') C.resume().catch(() => {});
+      this.buf = this.buf || await C.decodeAudioData(await (await fetch(src)).arrayBuffer()); if (vez !== this.vez) return;
+      const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = this.buf; s.loop = true; f.type = 'lowpass'; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(C.destination); s.start(); this.no = { s, f, g };
+    } catch (e) { if (vez !== this.vez) return; this.el = new Audio(src); this.el.loop = true; this.el.volume = 0; this.el.play().catch(() => {}); }
+    this.nivel(.6);
+  },
+  // k: 1 = porta aberta, 0 = fechada
+  nivel(k) {
+    if (!this.vez || (!this.no && !this.el)) return; this.v = k; const v = Som.ligado ? .6 * Math.pow(k, 1.4) : 0;
+    if (this.no) { const t = Som.ctx.currentTime; this.no.g.gain.setTargetAtTime(v, t, .12); this.no.f.frequency.setTargetAtTime(260 + 7500 * k * k, t, .1); } else { this.el.volume = v; if (!v) this.el.pause(); else if (this.el.paused) this.el.play().catch(() => {}); }
+  },
+  para() { this.vez++; const n = this.no, e = this.el; this.no = this.el = null; if (n) { n.g.gain.setTargetAtTime(0, Som.ctx.currentTime, .15); setTimeout(() => { try { n.s.stop(); } catch (x) {} }, 900); } if (e) e.pause(); },
+};
+// um ponto da imagem ou do vídeo de fundo (0 a 1) em pixels da tela, com o recorte que estiver valendo
+function pontoDoFundo(u, v, prop = 16 / 9) {
+  const l = [...bg.children].pop(); if (!l) return [innerWidth / 2, innerHeight / 2];
+  const r = l.getBoundingClientRect(), h = Math.max(r.height, r.width / prop), w = h * prop, f = (parseFloat(l.style.getPropertyValue('--foco')) || 50) / 100;
+  return [r.left + (r.width - w) * f + u * w, r.top + (r.height - h) * .5 + v * h, h];
+}
+// faíscas: sobem do vale e entram pela fresta. forca = quanta gente ainda grita (1 no vale; quase nada na última noite)
+function faiscas(o, aberta, forca) {
+  const cv = document.createElement('canvas'); cv.className = 'faiscas'; o.prepend(cv); const cx = cv.getContext('2d'), L = []; let ult = null, resto = .5;
+  const quadro = (n) => {
+    if (!cv.isConnected) return; const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.5); if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    const dt = ult == null ? 0 : Math.min(.05, (n - ult) / 1000); ult = n; const a = aberta(); cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+    let px, base, alt; const dp = $('.porta', o).getBoundingClientRect(); if (dp.width) { px = dp.left + dp.width / 2; base = dp.bottom; alt = dp.height; } else { const p = pontoDoFundo(.668, .74); px = p[0]; base = p[1]; alt = p[2] * .5; }
+    resto += dt * (forca >= 1 ? 85 * a : a > .02 ? .9 : 0); while (resto >= 1) { resto--; L.push({ x0: Math.random() * W, y0: H + 10, u: Math.random(), k: 0, v: .3 + Math.random() * .3, r: 1 + Math.random() * 1.7, c: (Math.random() - .5) * 120, f: Math.random() * 6 }); }
+    const vao = alt * .19 * a;
+    for (let i = L.length - 1; i >= 0; i--) {
+      const q = L[i]; q.k += dt * q.v; if (q.k >= 1) { L.splice(i, 1); continue; }
+      const e = q.k * q.k * (3 - 2 * q.k), xf = px + (q.u - .5) * vao, yf = base - alt * (.12 + .6 * q.u), x = q.x0 + (xf - q.x0) * e + Math.sin(q.k * 3.14) * q.c, y = q.y0 + (yf - q.y0) * e;
+      const al = Math.min(1, q.k * 6) * Math.min(1, (1 - q.k) * 5) * (.35 + .65 * Math.min(1, a * 2.5)) * (.75 + .25 * Math.sin(n / 90 + q.f)), r = q.r * (1.6 - .8 * e);
+      cx.fillStyle = `rgba(255,150,60,${al * .22})`; cx.beginPath(); cx.arc(x, y, r * 3.4, 0, 6.283); cx.fill(); cx.fillStyle = `rgba(255,222,160,${al})`; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill();
+    }
+    requestAnimationFrame(quadro);
+  };
+  requestAnimationFrame(quadro);
+}
+
 // ---------------------------------------------------------------- gestos do capítulo
 const GESTO = {
   async maos() {
@@ -267,11 +378,13 @@ const GESTO = {
     Som.sfx('maos-pousam', .8); Som.tom(65, 1.8, .06); document.body.classList.add('fios'); o.fechar(); await sleep(500);
   },
   async porta(abrir) {
+    abrir = abrir === true;   // o laço da página chama com a linha do roteiro: sem isto, fechar (a05, e04c) corria ao contrário
     const o = overlay('ov-gesto ov-porta');
     o.innerHTML = `<div class="porta"><i class="f1"></i><i class="f2"></i><b class="luz"></b></div><div class="trilho"><button class="pux" type="button" aria-label="${U('porta')}"></button></div><p class="dica">${U('porta')}</p>`;
     const tri = $('.trilho', o), pux = $('.pux', o), porta = $('.porta', o);
     if (bgVideo) { o.classList.add('com-video'); document.body.classList.add('porta-video'); const f0 = o.fechar; o.fechar = () => { document.body.classList.remove('porta-video'); f0(); }; }   // com o vídeo da porta, a porta desenhada some: o próprio vídeo é a porta
-    let k = 0, meio = false, rangeu = false; const vid = bgVideo;
+    let k = 0, meio = false, rangeu = false; const vid = bgVideo, noVale = document.body.dataset.pag === 'a05', ini = abrir ? 0 : PORTA_INI[document.body.dataset.pag] || 0;
+    faiscas(o, () => (abrir ? k : (1 - ini) * (1 - k)), noVale ? 1 : 0);
     let alvoV = 0, rafV = 0;
     const segue = (alvo) => {
       alvoV = alvo; if (rafV) return;
@@ -286,10 +399,10 @@ const GESTO = {
     if (vid && !abrir) { vid.muted = !Som.ligado; vid.preservesPitch = false; }
     if (vid && abrir) vid.muted = true;
     const aplica = () => {
-      const fechada = abrir ? 1 - k : k;              // 0 = aberta, 1 = fechada
-      porta.style.setProperty('--f', fechada.toFixed(3));
+      const fechada = abrir ? 1 - k : ini + (1 - ini) * k;              // 0 = aberta, 1 = fechada
+      porta.style.setProperty('--f', fechada.toFixed(3)); if (noVale) { Gritos.nivel(k ? 1 - k : .75); if (k >= .98) Gritos.para(); }
       if (vid && vid.duration) {
-        const alvo = (abrir ? 1 - k : k) * (vid.duration - .05);
+        const alvo = fechada * (vid.duration - .05);
         if (abrir || vid.muted) { try { vid.currentTime = alvo; } catch (e) {} }
         else segue(alvo);   // fechar: o vídeo anda atrás do dedo, tocando, para o rangido da porta soar junto
       }
@@ -435,7 +548,10 @@ async function cartao(p) {
   await toque('cont');
   c.classList.add('hide');
 }
+// quanto da porta já está fechado quando a página abre: a e04a começa fechada; na e04c ela só abre um palmo
+const PORTA_INI = { e04a: .985, e04c: .8 };
 async function pagina(p) {
+  Gritos.para();
   texto.innerHTML = ''; escolhaEl.classList.add('hide'); document.body.dataset.pag = p.id; delete document.body.dataset.degrau;
   if (p.cartao) return cartao(p);
   const gestoPorta = (p.itens || []).some((x) => x.t === 'gesto' && (x.g === 'porta' || x.g === 'abrir'));
@@ -445,7 +561,7 @@ async function pagina(p) {
   const vid0 = MIDIA.videoInicial ? MIDIA.videoInicial(p) : p.video;
   ladoDoTexto(vid0 && !POUPA ? 'v:' + vid0 : MIDIA.imgDaPagina(p));
   const seg = P[st.i + 1]; if (seg && seg.img && !seg.se) setTimeout(() => imagemCom(MIDIA.imgDaPagina(seg)), 1200);   // só a próxima
-  await fundo(MIDIA.imgDaPagina(p), vid0, { arrasto: gestoPorta, umaVez, depois: umaVez ? { img: MIDIA.imgDaPagina(p) } : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
+  await fundo(MIDIA.imgDaPagina(p), vid0, { arrasto: gestoPorta, inicio: PORTA_INI[p.id] || 0, umaVez, depois: umaVez ? { img: MIDIA.imgDaPagina(p) } : null, som: umaVez || gestoPorta, semVideo: () => { semSopro = true; } });
   if (p.id === 'e06') st.f.e06Esmer = 0;
   if (p.zona) Som.zona(p.zona); else if (['d06', 'e05', 'e07'].includes(p.id)) Som.zona(null);
   if (p.id === 'parte4' || p.id === 'd01') st.chamaChegada = st.chamaChegada == null ? st.chama : st.chamaChegada;
@@ -453,11 +569,16 @@ async function pagina(p) {
   const g = CAP11.golpe(p); if (g) { await sleep(400); golpe(g); if (st.chama <= 0 && podeMorrer()) return 'morreu'; }
   if (p.id === 'e07') return fim07(p);
   const fila = filaDa(p);
+  if (p.id === 'c03') {   // cena viva: o jogador procura, com o dedo, a chama que não balança; ela vira a vela ao lado do berço
+    const l = fila.shift(); document.body.classList.add('na-cena');
+    st.jogos.reta = await window.JOGOS11.reta({ Som, linha: () => tr(l), cont: U('cont'), vela: () => pontoDoFundo(.7125, .168) }); document.body.classList.remove('na-cena');
+  }
   while (fila.length) {
     const it = fila.shift();
     if (it.t === 'linha') {
       if (DO_JOGO.test(it.se || '') && !vale(it.se)) continue;
       mostraLinha(it);
+      if (p.id === 'a05' && it.pt === 'A porta está aberta.') Gritos.comeca();
       const ef = CAP11.efeitoLinha(p.id, it); if (ef) mudaChama(ef.d, ef.teto);
       if (p.id === 'e05' && it.voz === 'D43') { st.chama = 0; desenhaVela('desce'); if (semSopro || !bgVideo) Som.sfx('sopro', .9); }
       midiaDaLinha(p, it);
@@ -555,11 +676,16 @@ $('#bCodex').onclick = abrirCodex; $('#cxFechar').onclick = () => $('#codex').cl
 function aplicaIdioma() {
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR'; $('#bLang').textContent = LANG === 'en' ? 'PT' : 'EN';
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = U(el.dataset.i); });
+  $('#capaDica').textContent = U(TOQUE ? 'capaDicaToque' : 'capaDica'); $('#capaLang').textContent = $('#bLang').textContent; $('#capaLang').lang = LANG === 'en' ? 'pt' : 'en';
+  if (salvo && salvo.i > 0) $('#bComecar').textContent = U('doInicio');
+  document.title = U('titDoc'); $('#bSom').setAttribute('aria-label', U('som')); $('#cxFechar').setAttribute('aria-label', U('fechar'));
 }
 $('#bLang').onclick = () => { LANG = LANG === 'en' ? 'pt' : 'en'; try { localStorage.setItem('livro_lang', LANG); } catch (e) {} aplicaIdioma(); refazTexto(); };
+$('#capaLang').onclick = () => $('#bLang').click();
 // trocar de língua no meio da tela troca também o que já está escrito nela
 function refazTexto() {
   if (!st) return;
+  if (!$('#cartao').classList.contains('hide') && P[st.i].cartao) { const p = P[st.i]; $('#cartao .parte').textContent = LANG === 'en' ? p.en : p.pt; $('#cartao .insc').innerHTML = [...((LANG === 'en' ? p.inscricaoEn : p.inscricao) || '')].map((ch) => `<span class="on">${ch}</span>`).join(''); }
   [...texto.children].forEach((el) => { const n = linhaEl(el._l); el.innerHTML = n.innerHTML; });
   if (escolhaEl._it) { const t = $('.esc-tit', escolhaEl); if (t) t.textContent = LANG === 'en' ? escolhaEl._it.en : escolhaEl._it.pt; }
   escolhaEl.querySelectorAll('.op').forEach((b) => { const o = b._op, v = $('.vir', b); if (v) v.textContent = LANG === 'en' ? o.virtudeEn || o.virtude : o.virtude; $('.frase', b).textContent = tr(o); });
@@ -573,9 +699,9 @@ document.addEventListener('visibilitychange', () => {
     if (Som.ctx && Som.ctx.state === 'running') Som.ctx.suspend().catch(() => {});
   } else { parados.forEach((m) => m.play().catch(() => {})); parados = []; if (Som.ctx && Som.ctx.state === 'suspended') Som.ctx.resume().catch(() => {}); }
 });
-$('#bSom').onclick = () => { Som.ligado = !Som.ligado; $('#bSom').classList.toggle('off', !Som.ligado); if (!Som.ligado && Som.leito) Som.leito.pause(); else if (Som.leito) Som.leito.play().catch(() => {}); };
-aplicaIdioma();
+$('#bSom').onclick = () => { Som.ligado = !Som.ligado; $('#bSom').classList.toggle('off', !Som.ligado); Gritos.nivel(Gritos.v); if (!Som.ligado) { [...Som.vivos].forEach((a) => a.pause()); if (Som.leito) Som.leito.pause(); } else if (Som.leito) Som.leito.play().catch(() => {}); else { Som.leitoSrc = ''; Som.zona(Som.zonaAtual || null); } };   // ligar de novo traz o som da tela em que se está
 const salvo = carregar();
+aplicaIdioma();
 if (salvo && salvo.i > 0) $('#bContinuar').classList.remove('hide');
 async function abertura() {
   const t = document.createElement('div'); t.className = 'abertura'; document.body.appendChild(t);
@@ -587,5 +713,5 @@ $('#bContinuar').onclick = () => { st = salvo; window.st = st; $('#capa').classL
 // para testes: ?pagina=d06b começa ali, com o estado padrão
 const q = new URLSearchParams(location.search).get('pagina');
 if (q && idx(q) >= 0) { st = novo(); st.i = idx(q); window.st = st; $('#capa').classList.add('hide'); document.body.classList.remove('carregando'); loop(); }
-window.__cap11 = { get st() { return st; }, P, idx };
+window.__cap11 = { Gritos, Som, get st() { return st; }, P, idx };
 })();

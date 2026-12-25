@@ -78,7 +78,7 @@ const MIDIA = {
   // onde está o assunto de cada imagem e vídeo (v:), de 0 (esquerda) a 1 (direita); [x, proporção] quando não é 16:9
   assunto: {
     'a02-cadeiras': .5, 'a03-tres-fios': .55, 'a05-porta-luz': .72, 'a06-borda': .2, 'a06-templo': .66, 'a07-laura-noite': .32, 'b02-tumulos': .66, 'b03-lista': .5, 'c01-tigela': .36,
-    'c03-berco': .36, 'c04-soldado': .45, 'c05-culpa': .58, 'c08-varr': .38, 'c11-estrada': .67, 'capital-velas': .62, 'cavaleiro-sombra': [.66, 2.33], 'd03-lei': .6, 'd05-escada': .34, 'd06-quarto': .76,
+    'c10-cadeira-noite': .66, 'c03-berco': .5, 'c04-soldado': .45, 'c05-culpa': .58, 'c08-varr': .38, 'c11-estrada': .67, 'capital-velas': .62, 'cavaleiro-sombra': [.66, 2.33], 'd03-lei': .6, 'd05-escada': .34, 'd06-quarto': .76,
     'd06b-carta': .57, 'd07-abraco': .3, 'd07-fria': .36, 'dolores-maos': [.62, 1.5], 'e01-praca': .42, 'e02-templo-laura': .7, 'e04b-cavaleiro': .62, 'e05-sopro-cavaleiro': .4, 'e05-sopro-pedra': .36, 'e06-corredor-templo': .57,
     'estrada-volta': .45, 'f13-joseph': .52, 'f13-posto': .65, 'goelas-alto': .64, 'jardim-ronda': [.8, .667], 'maos-empunhadura': [.52, 2.33], 'menina-dormindo': [.74, 2.33], 'menina-janela': [.74, 2.33], 'porta-entreaberta': [.58, 2.33],
     'v:coluna-volta': .42, 'v:dolores-maos': .55, 'v:espada-laura': .36, 'v:porta-luz-fecha': .73, 'v:praca-costas': .42,
@@ -104,6 +104,7 @@ const MIDIA = {
       { voz: 'cav-durma', img: 'menina-dormindo' },
       { voz: 'D29', img: 'jardim-ronda', video: 'portao-saida', umaVez: true, depois: { img: 'jardim-ronda' } },
     ],
+    c10: [{ voz: 'D31', img: 'c10-cadeira-noite' }, { voz: 'D32', img: 'a06-templo' }],
     d01: [{ texto: 'Há gente dos dois lados', img: 'd01-portao', video: 'portao-sul' }],
     e01: [{ voz: 'D39', img: 'e01-praca', video: 'praca-costas' }],
     e04b: [{ texto: 'Ele desembainha a espada', img: 'e04b-cavaleiro' }],
@@ -125,20 +126,39 @@ const MIDIA = {
     'templo-noite': 'capital-noite-loop.mp3', 'esmer': 'capital-noite-loop.mp3' },
   voz: (id) => 'assets/audio/voz/' + id + '.mp3',
   sfx: (n) => 'assets/audio/sfx/' + n + '.mp3',
+  // efeitos presos a uma linha: [página, começo ou trecho do texto PT (ou a voz), efeito, volume, atraso em ms, corta: para quando a linha seguinte entra]
+  somDaLinha: [
+    ['a06', 'Na borda da mesa aparece alguém', 'luz', .5, 300],
+    ['b01', 'bebem do mesmo gargalo', 'gole', .7, 300], ['b01', 'Laura bebe até o fim', 'gole', .6, 200],
+    ['b02', 'Ela sobe o muro velho', 'vento-ferro', .4, 500], ['b02', 'O vento passa na ponta de ferro', 'vento-ferro', .7, 200],
+    ['b03', 'Escrevo quantos morreram', 'pena-papel', .45, 700], ['b03', 'vai para a Capital com nome', 'pena-papel', .45, 700], ['b03', 'Depois escrevo os mortos', 'pena-papel', .4, 1200],
+    ['c01', 'Uma colher. Outra.', 'colher-tigela', .6, 900], ['c01', 'Uma colher. Outra.', 'colher-tigela', .5, 2700],
+    ['c04', 'A coluna cala', 'cascos-calados', .8, 200],
+    ['c08', 'Ele começa.', 'coro-terceira', .8, 300],
+    ['c11', 'Endireito', 'vestir', .8, 300],
+    ['d01', 'D33', 'mil-cabecas', .55, 0],
+    ['d01', 'Ele entrega a carta', 'papel-selo', .5, 300], ['d06b', 'Isto ficou no portão', 'papel-selo', .5, 1200], ['d06b', 'Viro a carta', 'papel-selo', .5, 200],
+    ['d03', 'Uma cadeira arrasta', 'cadeira-arrasta', .8, 150],
+    ['d04', 'embrulhada em pano vermelho', 'embrulho-mesa', .7, 300],
+    ['d06', 'Deito no lugar dela', 'cama-armadura', .8, 200],
+    ['d07', 'e a pena cai', 'pena-cai', .7, 900],
+    ['e04b', 'Um cavaleiro de armadura gasta', 'passo-armadura', .4, 0, true],
+    ['e04b', 'Ele desembainha a espada', 'espada-desembainhar', .35, 200],
+  ],
 };
 
 // ---------------------------------------------------------------- textos da interface
 const UI11 = {
-  mouse: { pt: { carta: 'Segure o botão e passe o mouse na carta.', subir: 'Clique para subir.', visao: 'Clique nas chamas.' }, en: { carta: 'Hold the button and run the mouse over the letter.', subir: 'Click to climb.', visao: 'Click the flames.' } },   // no computador
-  pt: { capitulo: 'Capítulo XI', titulo: 'Rêghos, a Vontade da Ordem', sub: 'O Cavaleiro e a Juíza', fone: 'Use fones. O capítulo tem voz.', comecar: 'Começar', continuar: 'Continuar de onde parei',
+  mouse: { pt: { corra: 'Segure o botão e passe o mouse pela palavra.', carta: 'Segure o botão e passe o mouse na carta.', subir: 'Clique para subir.', visao: 'Clique nas chamas.' }, en: { corra: 'Hold the button and run the mouse along the words.', carta: 'Hold the button and run the mouse over the letter.', subir: 'Click to climb.', visao: 'Click the flames.' } },   // no computador
+  pt: { capitulo: 'As Quatro Vontades · Livro I · Capítulo XI', titulo: 'Rêghos, a Vontade da Ordem', sub: 'O Cavaleiro e a Juíza', capaDica: 'Use fones para uma experiência melhor. Leia com atenção, no seu tempo. Avance deslizando a tela ou com as teclas →, Espaço ou Enter.', capaDicaToque: 'Use fones para uma experiência melhor. Leia com atenção, no seu tempo. Avance deslizando a tela.', doInicio: 'Começar do início', titDoc: 'Rêghos, a Vontade da Ordem · As Quatro Vontades', som: 'Som', fechar: 'Fechar', comecar: 'Começar', continuar: 'Continuar de onde parei',
     prox: 'Próxima', cont: 'Continuar', pensa: 'pensa', laura: 'Laura pensa', outraVoz: 'Outra voz', esmer: 'Esmér', ouve: 'Minha escolhida ouve.', vacila: 'Minha escolhida vacila.',
-    segure: 'Segure a palavra até ela acender.', retirar: 'Arraste a mão para fora da mesa.', maos: 'Segure para pôr as mãos na mesa.', porta: 'Arraste a porta.', subir: 'Toque para subir.',
+    segure: 'Segure a palavra até ela acender.', corra: 'Passe o dedo pela palavra.', retirar: 'Arraste a mão para fora da mesa.', maos: 'Segure para pôr as mãos na mesa.', porta: 'Arraste a porta.', subir: 'Toque para subir.',
     carta: 'Passe o dedo na carta.', cidade: 'Segure o dedo sobre a praça.', visao: 'Toque nas chamas.', recomeca: 'O capítulo recomeça.', pular: 'Pular até a noite no vale',
     fimLivro: 'Fim do Livro I.', revela: 'O luto tem nome.', notas: 'O que ficou', codex: 'Codex', jogar: 'Começar', duasMaos: 'Duas mãos. Segure as chamas.', vela1: 'Proteja a chama do vento. Ela também precisa de ar.', voltar: 'Jogar de novo',
     escolha: 'Escolha' },
-  en: { capitulo: 'Chapter XI', titulo: 'Rêghos, the Will of Order', sub: 'The Knight and the Judge', fone: 'Use headphones. This chapter has a voice.', comecar: 'Begin', continuar: 'Continue where I left off',
+  en: { capitulo: 'The Four Wills · Book I · Chapter XI', titulo: 'Rêghos, the Will of Order', sub: 'The Knight and the Judge', capaDica: 'Wear headphones for a better experience. Read closely, at your own pace. Move on by swiping, or with the →, Space or Enter keys.', capaDicaToque: 'Wear headphones for a better experience. Read closely, at your own pace. Swipe to move on.', doInicio: 'Start from the beginning', titDoc: 'Rêghos, the Will of Order · The Four Wills', som: 'Sound', fechar: 'Close', comecar: 'Begin', continuar: 'Continue where I left off',
     prox: 'Next', cont: 'Continue', pensa: 'thinks', laura: 'Laura thinks', outraVoz: 'Another voice', esmer: 'Esmér', ouve: 'My chosen listens.', vacila: 'My chosen falters.',
-    segure: 'Hold the word until it lights.', retirar: 'Drag the hand off the table.', maos: 'Hold to lay your hands on the table.', porta: 'Drag the door.', subir: 'Tap to climb.',
+    segure: 'Hold the word until it lights.', corra: 'Run your finger along the words.', retirar: 'Drag the hand off the table.', maos: 'Hold to lay your hands on the table.', porta: 'Drag the door.', subir: 'Tap to climb.',
     carta: 'Run your finger over the letter.', cidade: 'Hold your finger over the square.', visao: 'Touch the flames.', recomeca: 'The chapter begins again.', pular: 'Skip to the night in the valley',
     fimLivro: 'End of Book I.', revela: 'Grief has a name.', notas: 'What remained', codex: 'Codex', jogar: 'Begin', duasMaos: 'Two hands. Hold the flames.', vela1: 'Shelter the flame from the wind. It needs air too.', voltar: 'Play again',
     escolha: 'Choice' },

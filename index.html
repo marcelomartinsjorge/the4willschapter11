@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>As Quatro Vontades · Capítulo XI · Rêghos</title>
-<meta name="description" content="Rêghos, a Vontade da Ordem. O Cavaleiro e a Juíza. Último capítulo do Livro I.">
-<meta property="og:title" content="As Quatro Vontades · Capítulo XI · Rêghos">
+<title>Rêghos, the Will of Order · The Four Wills</title>
+<meta name="description" content="Chapter XI of The Four Wills as an interactive book: Rêghos, the Knight and the Judge. The last chapter of Book I.">
+<meta property="og:title" content="Rêghos, the Will of Order · The Four Wills">
 <meta property="og:image" content="assets/images/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cap11.css?v=1130">
+<link rel="stylesheet" href="cap11.css?v=1150">
 </head>
 <body class="carregando">
 <div id="bg"></div>
@@ -33,8 +33,8 @@
   <div id="nomeLaura">Laura</div>
   <nav id="botoes">
     <button id="bCodex" type="button" aria-label="Codex">✦</button>
-    <button id="bSom" type="button" aria-label="Som">♪</button>
-    <button id="bLang" type="button">EN</button>
+    <button id="bSom" type="button" aria-label="Sound">♪</button>
+    <button id="bLang" type="button">PT</button>
   </nav>
 </header>
 
@@ -42,7 +42,7 @@
   <div id="cartao" class="hide"></div>
   <div id="texto" aria-live="polite"></div>
   <div id="escolha" class="hide"></div>
-  <div id="acao"><button id="bProx" type="button" class="hide">Continuar</button></div>
+  <div id="acao"><button id="bProx" type="button" class="hide">Continue</button></div>
 </main>
 
 <div id="camada"></div>
@@ -50,29 +50,30 @@
 
 <section id="codex" class="hide" aria-modal="true" role="dialog">
   <div class="cx-in">
-    <button id="cxFechar" type="button" aria-label="Fechar">×</button>
+    <button id="cxFechar" type="button" aria-label="Close">×</button>
     <div id="cxLista"></div>
     <div id="cxCorpo"><div id="cxImg"></div><p id="cxEye"></p><h2 id="cxTitulo"></h2><div id="cxTexto"></div></div>
   </div>
 </section>
 
 <section id="capa">
+  <button id="capaLang" type="button" lang="pt">PT</button>
   <div class="capa-in">
-    <p class="eyebrow" data-i="capitulo">Capítulo XI</p>
-    <h1 data-i="titulo">Rêghos, a Vontade da Ordem</h1>
-    <p class="sub" data-i="sub">O Cavaleiro e a Juíza</p>
-    <p class="aviso-fone" data-i="fone">Use fones. O capítulo tem voz.</p>
-    <button id="bComecar" type="button" data-i="comecar">Começar</button>
-    <button id="bContinuar" type="button" class="hide" data-i="continuar">Continuar de onde parei</button>
+    <p class="eyebrow" data-i="capitulo">The Four Wills · Book I · Chapter XI</p>
+    <h1 data-i="titulo">Rêghos, the Will of Order</h1>
+    <p class="sub" data-i="sub">The Knight and the Judge</p>
+    <div class="capa-bts"><button id="bContinuar" type="button" class="hide" data-i="continuar">Continue where I left off</button>
+    <button id="bComecar" type="button" data-i="comecar">Begin</button></div>
+    <p class="aviso-fone" id="capaDica">Wear headphones for a better experience. Read closely, at your own pace.</p>
   </div>
 </section>
 
 <section id="fim" class="hide"></section>
 
-<script src="dados11.js?v=1130"></script>
-<script src="capitulo11.js?v=1130"></script>
-<script src="jogos11.js?v=1130"></script>
-<script>/* modo de teste: só com ?teste=1 */ if (/[?&]teste=1/.test(location.search)) { window.__TESTE11 = true; document.write('<script src="teste11.js?v=1130"><\/script>'); }</script>
-<script src="motor11.js?v=1130"></script>
+<script src="dados11.js?v=1150"></script>
+<script src="capitulo11.js?v=1150"></script>
+<script src="jogos11.js?v=1150"></script>
+<script>/* modo de teste: só com ?teste=1 */ if (/[?&]teste=1/.test(location.search)) { window.__TESTE11 = true; document.write('<script src="teste11.js?v=1150"><\/script>'); }</script>
+<script src="motor11.js?v=1150"></script>
 </body>
 </html>

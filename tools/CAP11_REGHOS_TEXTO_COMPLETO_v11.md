@@ -296,8 +296,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 *Depois do jogo:*
 
-- ↳ *(no jogo, as mãos bastaram)* **Rêghos:** Contra um de cada vez, as minhas mãos bastam. Contra os três, não.
-  - *EN:* Against one at a time, my hands are enough. Against the three, they are not.
+- ↳ *(no jogo, as mãos bastaram)* **Rêghos:** Contra um de cada vez, as minhas mãos bastam. Contra os três juntos, faltam mãos.
+  - *EN:* Against one at a time, my hands are enough. Against the three together, I am short of hands.
 - ↳ *(no jogo, perdeu cedo)* **Rêghos:** Perco companhias antes de os três se juntarem.
   - *EN:* I lose companies before the three even join.
 - **Rêghos:** Abro as mãos. De dois mil, {sobreviventes} ainda queimam.
@@ -318,8 +318,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* The door is open.
 - ↳ *(joseph morreu)* **Rêghos:** Do outro lado dela, a mão do Maior se fecha em Joseph e no cavalo de Joseph.
   - *EN:* Beyond it, the hand of the Biggest closes on Joseph and on Joseph’s horse.
-- **Rêghos:** Do outro lado dela, Laura está de pé diante do Maior, com a espada baixa e sangue dentro da armadura.
+- ↳ *(joseph ficou)* **Rêghos:** Do outro lado dela, Laura está de pé diante do Maior, com a espada baixa e sangue dentro da armadura.
   - *EN:* Beyond it, Laura stands before the Biggest, her sword low and blood inside her armour.
+- ↳ *(joseph morreu)* **Rêghos:** Laura está do outro lado, de pé diante do Maior, com a espada baixa e sangue dentro da armadura.
+  - *EN:* Laura is on the other side, standing before the Biggest, her sword low and blood inside her armour.
 - **Rêghos:** Na minha frente, Kélua já está de olhos apagados. O deus que perde o corpo fica mudo por muito tempo.
   - *EN:* Across from me, Kélua’s eyes are already out. A god who loses the body is mute for a long time.
 - 🎙 `D12` **Rêghos:** Laura se sustenta. O exército se sustenta. É para isso que eu os faço.
@@ -688,6 +690,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* — Silence in the column.
   - 💭 **Laura pensa:** A coluna cala, da frente até o fim. Agora ouço cada casco.
     - *EN:* The column goes quiet, from front to back. Now I hear every hoof.
+  - **Rêghos:** O soldado baixa a cabeça e deixa o cavalo passar à frente.
+    - *EN:* The soldier lowers his head and lets the horse go ahead.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)* · _chama 0_
   - 💭 **Laura pensa:** Não tenho resposta que caiba numa estrada. Desço do cavalo e ando do lado dele, a pé, até a noite.
     - *EN:* I don’t have an answer that fits on a road. I get off my horse and walk beside him, on foot, until night.
@@ -722,10 +726,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 **Escolha · O peso** *(EN: The weight)* · grava `D5`
 - **[forca]** **Força** · “A lei não erra.” *(EN: Strength · The law does not err.)* · _chama −1_ · 🎙 `I05e`
-  - ↳ *(inocentes)* 💭 **Laura pensa:** Fiz a lei para que a água de uma coluna chegasse ao último poço, e chegou. A lei não erra. Repito até clarear, e não durmo.
-    - *EN:* I made the law so that a column’s water would reach the last well, and it did. The law does not err. I repeat it until it’s light, and I don’t sleep.
-  - ↳ *(sem inocentes)* 💭 **Laura pensa:** A lei me deixa ir à guerra quando eu quiser. A lei não erra. Repito até clarear, e não durmo.
-    - *EN:* The law lets me go to war whenever I choose. The law does not err. I repeat it until it’s light, and I don’t sleep.
+  - ↳ *(inocentes)* 💭 **Laura pensa:** Fiz a lei para que a água de uma coluna chegasse ao último poço, e chegou. A lei não erra. Repito até clarear.
+    - *EN:* I made the law so that a column’s water would reach the last well, and it did. The law does not err. I repeat it until it’s light.
+  - ↳ *(sem inocentes)* 💭 **Laura pensa:** A lei me deixa ir à guerra quando eu quiser. A lei não erra. Repito até clarear.
+    - *EN:* The law lets me go to war whenever I choose. The law does not err. I repeat it until it’s light.
 - **[honra]** **Honra** · “A culpa é tua. Carregarás.” *(EN: Honour · The guilt is yours. You shall carry it.)* · _chama +2_ · 🎙 `I05`
   - 💭 **Laura pensa:** É minha. Não é da lei nem do deserto. Ponho nas costas, e as costas aguentam.
     - *EN:* It’s mine. Not the law’s, and not the desert’s. I put it on my back, and my back holds.
@@ -771,8 +775,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - **Rêghos:** Uma menina chora num quarto. Eu ponho uma espada na mão dela.
     - *EN:* A girl is crying in a room. I put a sword in her hand.
 - **[dela]** “A vontade é dela.” *(EN: The will is hers.)* · 🎙 `M1`
-  - **Rêghos:** É ela quem quer a espada. A menina estica as duas mãos para o cabo antes de saber o que vai pedir.
-    - *EN:* She is the one who wants the sword. The girl reaches both hands toward the hilt before she knows what she will ask.
+  - **Rêghos:** A menina estica as duas mãos para o cabo antes de saber o que vai pedir.
+    - *EN:* The girl reaches both hands toward the hilt before she knows what she will ask.
 
 #### c08 · A canção do Varr · D6
 *imagem `c08-varr` · som de fundo `estrada-dia`*
@@ -812,8 +816,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* He killed the conjurer in front of his men. The Third has the right to hear it sung.
   - **Laura, em voz alta:** — Começa, Varr. Eu acompanho.
     - *EN:* — Start, Varr. I’ll follow.
-  - **Rêghos:** Ele começa. Na segunda linha a voz falha, e um homem da Terceira continua por ele. Depois outro.
-    - *EN:* He starts. On the second line his voice fails, and a man of the Third carries on for him. Then another.
+  - **Rêghos:** Ele começa. Na segunda linha a voz falha. Um homem da Terceira continua por ele, e a coluna vai entrando.
+    - *EN:* He starts. On the second line his voice fails. A man of the Third carries on for him, and the column joins in.
 
 #### c09 · A terceira noite
 *imagem `c02-mao-vela` · som de fundo `vela-silencio` · minijogo: A mão e a vela, noite 3*
@@ -827,8 +831,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 - ↳ *(no jogo, tirou a mão)* **Rêghos:** Tiro a mão. A chama se levanta.
   - *EN:* I take my hand away. The flame stands up.
-- ↳ *(no jogo, a mão caiu)* **Rêghos:** A mão pesa e cai da mesa. Não fui eu que tirei. A chama se levanta.
-  - *EN:* The hand grows heavy and falls from the table. I did not take it away. The flame stands up.
+- ↳ *(no jogo, a mão caiu)* **Rêghos:** A mão pesa e cai da mesa. A chama se levanta.
+  - *EN:* The hand grows heavy and falls from the table. The flame stands up.
 
 #### c10 · Memória da linha · O Torneio e o templo
 *imagens que já existem: `porta-entreaberta` (Cap. III), depois `quarto-cadeira` (Cap. IV) quando ela senta, e `a06-templo` (Cap. VIII) na segunda metade · som de fundo `memoria`*
@@ -872,10 +876,10 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* He looks at his horse’s mane, not at Laura.
 - 💭 **Laura pensa:** Recado de casa espera no portão, e ele não pode me dizer nada.
   - *EN:* Word from home waits at the gate, and he can’t tell me anything.
-- 💭 **Laura pensa** *(chama alta)*: Ele não olhou para mim. Aperto a rédea. Primeiro as casas de fora, depois o muro.
-  - *EN:* He didn’t look at me. I tighten the rein. First the outer houses, then the wall.
-- 💭 **Laura pensa** *(chama média)*: Ele não olhou para mim. Minha mãe contava cada volta minha em voz alta, para eu ouvir da escada.
-  - *EN:* He didn’t look at me. My mother used to count each return out loud, so I’d hear it from the stairs.
+- 💭 **Laura pensa** *(chama alta)*: Aperto a rédea. Primeiro as casas de fora, depois o muro.
+  - *EN:* I tighten the rein. First the outer houses, then the wall.
+- 💭 **Laura pensa** *(chama média)*: Minha mãe contava cada volta minha em voz alta, para eu ouvir da escada.
+  - *EN:* My mother used to count each return out loud, so I’d hear it from the stairs.
 - 💭 **Laura pensa** *(chama baixa)*: Minha mãe contava cada volta minha em voz alta. Eu ouvia da escada e subia de dois em dois degraus.
   - *EN:* My mother used to count each return out loud. I used to hear it from the stairs and climb them two at a time.
 - ↳ *(faixa baixa)* 🌫 **Outra voz em Laura (é Esmér):** Da última vez, a sua mãe já estava na janela antes de você ver o muro.
@@ -1053,8 +1057,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* — The law that lets you go to war whenever you choose has a single line. From today, it has two. You will not go through that gate again without this council’s leave.
 - 🎙 `D35` **Rêghos:** A chama dobra.
   - *EN:* The flame bends.
-- 💭 **Laura pensa** *(chama alta)*: Ele tem razão. Eu levei os melhores e perdi os melhores. Fico de pé.
-  - *EN:* He’s right. I took the best and I lost the best. I stay standing.
+- 💭 **Laura pensa** *(chama alta)*: Ele tem razão. Eu levei os melhores e perdi os melhores.
+  - *EN:* He’s right. I took the best and I lost the best.
 - 💭 **Laura pensa** *(chama média)*: Ele tem razão. Nesta sala meu pai jantava com os generais, e eu jantava no quarto.
   - *EN:* He’s right. In this hall my father used to dine with the generals, and I used to dine in my room.
 - 💭 **Laura pensa** *(chama baixa)*: Meu pai jantava nesta sala. Eu ouvia os talheres do corredor. Ele falava mais alto que todos.
@@ -1080,8 +1084,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* If I give them another name, they’ll write another name. The dead are mine.
   - **Laura, em voz alta:** — A ordem foi minha. A escolha dos homens também. Não escrevam outro nome aí.
     - *EN:* — The order was mine. So was the choice of men. Don’t write any other name there.
-  - **Rêghos:** Aubert escreve. O mais velho acompanha a pena até o fim da linha.
-    - *EN:* Aubert writes. The oldest follows the quill to the end of the line.
+  - **Rêghos:** O mais velho acompanha a pena do Aubert até o fim da linha.
+    - *EN:* The oldest follows Aubert’s quill to the end of the line.
 
 #### d04 · Alvena · Golpe 2 e R2
 *imagem `d04-espada` (se `espada` = deixar) ou `d04-mapa` (se levar) · som de fundo `sala-mapas` · golpe: 25%, ou 40% se `consorte` = markus*
@@ -1126,8 +1130,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* — I’m going to Alvena. Tomorrow.
   - **O mais velho, em voz alta:** — Com quem, General-Rainha?
     - *EN:* — With whom, General-Queen?
-  - **Rêghos:** Laura olha em volta da mesa. Ninguém levanta os olhos. Ela sai.
-    - *EN:* Laura looks around the table. No one raises their eyes. She leaves.
+  - **Rêghos:** Nenhuma cadeira se mexe. Laura sai.
+    - *EN:* Not one chair moves. Laura leaves.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)* · _chama 0_
   - 💭 **Laura pensa:** Enrolo o mapa da costa e levo comigo para casa. O Aubert me vê sair com ele e fecha o caderno.
     - *EN:* I roll up the map of the coast and take it home with me. Aubert watches me leave with it and closes his notebook.
@@ -1189,8 +1193,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)* · _chama +1_
   - 🎙 `D37` **Rêghos:** Retiro a mão.
     - *EN:* I withdraw my hand.
-  - 💭 **Laura pensa:** Deito no lugar dela, de armadura. O colchão é mais fundo do lado da parede. Fico.
-    - *EN:* I lie down in her place, in my armour. The mattress is deeper on the side by the wall. I stay.
+  - 💭 **Laura pensa:** Deito no lugar dela, de armadura. O colchão é mais fundo do lado da parede.
+    - *EN:* I lie down in her place, in my armour. The mattress is deeper on the side by the wall.
   - **Rêghos:** A chama para de tremer.
     - *EN:* The flame stops trembling.
 
@@ -1271,11 +1275,11 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
     - *EN:* This waited for me at the gate while I walked the desert. I won’t keep my mother waiting any longer. I open it at the seal, with my thumb.
   - **Rêghos:** Laura lê até o fim. Depois dobra o papel e o guarda por dentro da armadura, do lado esquerdo.
     - *EN:* Laura reads to the end. Then she folds the paper and keeps it inside her armour, on the left side.
-  - **Rêghos:** A chama sobe, e quem a ergue é a carta.
-    - *EN:* The flame rises, and it is the letter that lifts it.
+  - **Rêghos:** A carta levanta a chama.
+    - *EN:* The letter lifts the flame.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)* · _chama 0_
-  - 💭 **Laura pensa:** Viro a carta. Atrás, o meu nome, na letra dela. A linha vai caindo até o último a. Hoje eu não abro.
-    - *EN:* I turn the letter over. On the back, my name, in her hand. The line sinks toward the last a. Tonight I won’t open it.
+  - 💭 **Laura pensa:** Viro a carta. Atrás, o meu nome, na letra dela. A linha vai caindo até o último a.
+    - *EN:* I turn the letter over. On the back, my name, in her hand. The line sinks toward the last a.
   - **Rêghos:** Ela põe a carta no travesseiro, com o selo para cima, e encosta a porta até a metade.
     - *EN:* She lays the letter on the pillow, seal up, and leaves the door half open.
 
@@ -1292,8 +1296,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* — I promised.
 - ↳ *(justine prometeu)* **Justine, em voz alta:** — Então senta aqui.
   - *EN:* — Then sit here.
-- ↳ *(justine prometeu)* 💭 **Laura pensa:** As mãos dela estão sujas de tinta e mancham a minha cara. Deixo.
-  - *EN:* Her hands are dirty with ink and they stain my face. I let them.
+- ↳ *(justine prometeu)* 💭 **Laura pensa:** As mãos dela estão sujas de tinta e mancham a minha cara.
+  - *EN:* Her hands are dirty with ink and they stain my face.
 - ↳ *(justine prometeu, e no Cap. IV foi ao oratório com o lenço)* **Rêghos:** Justine puxa da manga de Laura um lenço velho, com um J azul no canto, e limpa o rosto dela. O lenço tem uma mancha de vinte anos. Agora tem uma de tinta.
   - *EN:* Justine pulls an old handkerchief from Laura’s sleeve, with a blue J in the corner, and wipes her face. The handkerchief has a stain twenty years old. Now it has one of ink.
 - ↳ *(justine prometeu)* 🎙 `D38` **Rêghos:** Toda noite Justine reza aqui. Eu ouço. Redom inteira pede, e eu não atendo a todos. Hoje é ela quem levanta a chama.
@@ -1301,8 +1305,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
 
 **Escolha · O que eu vejo** *(EN: What I see)* · grava `olharJustine` · não mexe na chama; a chama já subiu +2 (teto 8) · *só se justine prometeu*
 - **[olhar]** “Olhar.” *(EN: Look.)*
-  - **Rêghos:** Olho. Entre os meus valores não há nome para isto.
-    - *EN:* I look. Among my values there is no name for this.
+  - **Rêghos:** Entre os meus valores não há nome para isto.
+    - *EN:* Among my values there is no name for this.
   - **Rêghos:** Quando clareia, as duas ainda estão no mesmo banco.
     - *EN:* When it grows light, the two are still on the same pew.
 - **[desviar]** “Desviar os olhos.” *(EN: Turn my eyes away.)*
@@ -1410,8 +1414,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - **Rêghos:** A palavra acende na pedra. Fica na pedra.
     - *EN:* The word lights in the stone. It stays in the stone.
 - **[calar]** **Calar** · “Retirar a mão.” *(EN: Silence · Withdraw my hand.)*
-  - **Rêghos:** Retiro a mão. A chama continua do mesmo tamanho.
-    - *EN:* I withdraw my hand. The flame stays the same size.
+  - **Rêghos:** A chama continua do mesmo tamanho.
+    - *EN:* The flame stays the same size.
 - **[descer]** **Descer** · “Descer até ela.” *(EN: Go down · Go down to her.)*
   - *(vai para e04a)*
     - *EN:* *(goes to e04a)*

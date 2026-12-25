@@ -1,6 +1,7 @@
 /* ==========================================================================
    Capítulo XI · os minijogos.
    Uma língua só nos quatro: luz é gente, a mão de pedra fica entre a luz e o que vem.
+   (P3) quem dobrou a vigia do poente no Cap. VIII vê o primeiro bronze 0,6 s antes.
    1 Duas mãos  · um contra um, as duas mãos bastam. Os três juntos, não.   (a03: "Um contra um, nenhum dos três me alcança.")
    2 A vela     · 1ª noite: proteger custa ar. 2ª: nem todo vento é ruim. 3ª: tirar a mão.
    3 A praça    · a mão dele é do tamanho de quem ainda vive pelo que é dele. (codex: "Quanto mais gente vive pelo que é delas…")
@@ -87,11 +88,11 @@ async function duasMaos({ Som, sobreviventes = 40 }) {
   const agua = () => { let A = [];
     passo(1.5 * F, () => { A = sorteia(vivos(), 2); est.alvos = A; A.forEach((c) => { c.alvo = true; }); Som.sfx('mar-recua', .7); }, () => A.forEach((c) => { c.treme = 1; }), () => A.forEach((c) => { c.treme = 0; }));
     passo(1.5 * F);
-    passo(.9, () => { sombra = { t: 'agua', A, k: 0 }; }, (k) => { sombra.k = k; rosto = { n: 'mad', a: .55 * k, e: k * .5 }; }, () => { A.forEach(bate); est.alvos = []; });   // Kélua só aparece na onda
+    passo(.9, () => { sombra = { t: 'agua', A, k: 0 }; Som.sfx('onda-chamas', .6); }, (k) => { sombra.k = k; rosto = { n: 'mad', a: .55 * k, e: k * .5 }; }, () => { A.forEach(bate); est.alvos = []; });   // Kélua só aparece na onda
     passo(1.1, null, (k) => { if (sombra) sombra.k = 1 + k; rosto = { n: 'mad', a: .55 * (1 - k), e: .5 + k * .5 }; }, () => { sombra = null; rosto = null; }); };
   const PAS = .6 * F, col = [{ y: .3, x: -.12, c: null }, { y: .72, x: -.12, c: null }];
   const bronze = (n, quebra) => { for (let k = 0; k < n; k++) { const ult = quebra && k === n - 1;
-    passo(ult ? .05 : 1.25 * F, () => { if (!k) { est.fase = 'bronze'; diz(T('O bronze. Três passos e um silêncio.', 'The bronze. Three steps and a silence.')); } if (ult) diz(T('Desta vez, o silêncio não vem.', 'This time, the silence does not come.')); const quer = [.2, .5, .8][k % 3], v = sorteia(vivos(), 9).sort((a, b) => Math.abs(a.x - quer) - Math.abs(b.x - quer)).slice(0, 2).sort((a, b) => a.y - b.y); col.forEach((q, i) => { q.c = v[i] || null; if (q.c) q.c.alvo = true; q.x0 = q.x; q.y0 = q.y; }); est.alvos = v; });
+    passo(ult ? .05 : 1.25 * F + (!k && c8().vigia === 'oeste' ? .6 : 0), () => { if (!k) { est.fase = 'bronze'; diz(T('O bronze. Três passos e um silêncio.', 'The bronze. Three steps and a silence.')); } if (ult) diz(T('Desta vez, o silêncio não vem.', 'This time, the silence does not come.')); const quer = [.2, .5, .8][k % 3], v = sorteia(vivos(), 9).sort((a, b) => Math.abs(a.x - quer) - Math.abs(b.x - quer)).slice(0, 2).sort((a, b) => a.y - b.y); col.forEach((q, i) => { q.c = v[i] || null; if (q.c) q.c.alvo = true; q.x0 = q.x; q.y0 = q.y; }); est.alvos = v; });
     for (let p = 1; p <= (ult ? 4 : 3); p++) passo(PAS, () => { if (p === 1) Som.sfx('compasso-tres', .8); abalo = .5; }, (z) => col.forEach((q) => { if (!q.c) return; const u = (p - 1 + Math.min(1, z * 2)) / (ult ? 4 : 3); q.x = q.x0 + (q.c.x - .13 - q.x0) * u; q.y = q.y0 + (q.c.y - q.y0) * u; }), p === (ult ? 4 : 3) ? () => { col.forEach((q) => { if (q.c) bate(q.c); q.c = null; }); est.alvos = []; } : null); } };
   const juntos = (ela) => { let A = [], f = null;
     passo(2.7 * F, () => { est.fase = 'tres'; if (est.antes == null) est.antes = vivos().length; const v = vivos().sort(() => Math.random() - .5); A = v.slice(0, 5); if (ela && G[6].vivo > 0) A.splice(0, 1, G[6]); f = A[0] || null; est.alvos = A; A.forEach((c, i) => { c.alvo = true; c.quem = i === 0 ? 'punho' : i < 3 ? 'agua' : 'bronze'; }); Som.sfx('mar-recua', .5); Som.sfx('compasso-tres', .6); Som.sfx('maior-chao', .5); }, () => A.forEach((c) => { c.treme = 1; }), () => A.forEach((c) => { c.treme = 0; }));
@@ -154,6 +155,8 @@ async function vela({ noite = 1, Som }) {
   const larga = (e) => { if (mao.p === e.pointerId) mao.p = null; if (noite === 3 && e.pointerType !== 'mouse') mao.on = false; }; g.o.addEventListener('pointerup', larga); g.o.addEventListener('pointercancel', larga); g.o.addEventListener('pointerleave', (e) => { if (noite === 3 && e.pointerType === 'mouse') mao.on = false; });
   // as rajadas: s = lado de onde vêm (-1 poente, 1 nascente), q = quente
   const NOMES = PT() ? { f: ['Simon', 'Kassian', 'o cabo da Terceira'], q: ['Simon parte o pão', 'o laranjal, à noite', 'a voz da mãe, na escada'] } : { f: ['Simon', 'Kassian', 'the corporal of the Third'], q: ['Simon breaks the bread', 'the orangery, at night', 'her mother’s voice, on the stairs'] };
+  // na segunda noite (depois da noite da culpa, c05), o vento traz um morto desta partida; Markus vem só como lembrança boa: Laura ainda não sabe
+  if (noite === 2) { const w = inocentesHumanos()[0] || inocentes()[0], m = w ? (PT() ? w.pt : w.en || w.pt).replace(/^A Nymae$/, 'a Nymae').replace(/^The Nymae$/, 'the Nymae') : josephMorreu() ? 'Joseph' : ''; if (m) NOMES.f[2] = m; if (consorte() === 'markus') NOMES.q[1] = T('Markus ri pelo nariz', 'Markus laughs through his nose'); }
   const F = TOQUE ? 1.3 : 1, R = []; let t = 1.6, i = 0, qi = 0; const DUR = noite === 1 ? 25 : 31;
   if (noite < 3) { const pad = noite === 1 ? ['f', 'f', 'ff', 'f', 'ff', 'f'] : ['f', 'q', 'f', 'q', 'fF', 'q', 'f', 'fF']; let lado = -1;
     for (const p of pad) { if (t > DUR - 3) break; if (noite === 2) lado = Math.random() < .5 ? -1 : 1; for (let j = 0; j < p.length; j++) { const q = p[j] === 'q', s = p[j] === 'F' ? -lado : noite === 1 ? -1 : lado, d = q ? 2.6 : 1.7 + Math.random() * .5; R.push({ t, s, d, q, n: q ? NOMES.q[qi++ % 3] : NOMES.f[i++ % 3], h: (Math.random() - .5) * 34 }); t += d + (j < p.length - 1 ? .9 * F : 0); } t += (1.7 + Math.random() * .7) * F; } }
@@ -234,5 +237,48 @@ function campo(cv, n) {
   requestAnimationFrame(f);
 }
 
-window.JOGOS11 = { duasMaos, vela, campo, cidade };
+// ==================================================================== A QUE NASCE RETA (c03) · cena, não jogo
+// Todas as chamas balançam; uma não. O dedo clareia o que está perto. Não há erro, e Continuar está sempre lá.
+async function reta({ Som, linha, cont, vela }) {
+  const g = abre('mg-reta'), cx = g.cx, N = TOQUE ? 170 : 250;
+  const p = document.createElement('div'); p.className = 'reta-pe'; p.innerHTML = '<p class="reta-dica"></p><p class="reta-ln"></p><button class="ok" type="button"></button>'; g.o.appendChild(p);
+  p.querySelector('.reta-ln').textContent = linha(); const bt = p.querySelector('button'), dica = p.querySelector('.reta-dica'); bt.textContent = cont; dica.textContent = TOQUE ? T('Passe o dedo pelas chamas.', 'Run your finger over the flames.') : T('Passe o mouse pelas chamas.', 'Run the mouse over the flames.');
+  // a chama desenhada uma vez, com a base no centro do carimbo
+  const S = document.createElement('canvas'); S.width = 60; S.height = 120; { const x = S.getContext('2d'); const f = (h, w, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(30, 118); x.bezierCurveTo(30 - w * 1.3, 118 - h * .16, 30 - w, 118 - h * .55, 30, 118 - h); x.bezierCurveTo(30 + w, 118 - h * .55, 30 + w * 1.3, 118 - h * .16, 30, 118); x.fill(); }; f(112, 22, '#ff9a35'); f(74, 13, '#ffe3a0'); }
+  const R0 = { u: .22 + Math.random() * .56, v: .24 + Math.random() * .4 }, topo = .1;
+  // grade com sobra: o campo fica cheio por igual em qualquer tela, sem nenhuma chama em cima da reta
+  let L = []; const X = (q) => q.u * g.W, Y = (q) => topo * g.H + q.v * ((p.offsetTop || g.H * .8) + 4 - topo * g.H);
+  const monta = () => { const cols = Math.max(6, Math.round(Math.sqrt(N * g.W / (g.H * .74)))), lin = Math.ceil(N / cols); L = []; for (let j = 0; j < lin; j++) for (let i = 0; i < cols; i++) { const q = { u: (i + .5 + (Math.random() - .5) * .8) / cols, v: (j + .5 + (Math.random() - .5) * .8) / lin, w: 1.5 + Math.random() * 1.3, f: Math.random() * 6.283, a: .38 + Math.random() * .3 }; if (Math.hypot(X(q) - X(R0), Y(q) - Y(R0)) > 26) L.push(q); } }; monta(); g.aoMudar = monta;
+  let dedo = null, mexeu = false, sobre = 0, achou = 0, tt = 0, perto = 0, fechou = false; const est = g.est = { R: () => [X(R0), Y(R0)], achou: () => achou };
+  const pega = (e) => { if (e.target === bt) return; dedo = [e.clientX, e.clientY]; mexeu = true; };
+  g.o.addEventListener('pointerdown', pega); g.o.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || dedo) pega(e); }); ['pointerup', 'pointercancel'].forEach((v) => g.o.addEventListener(v, (e) => { if (e.pointerType !== 'mouse') dedo = null; }));
+  const segue = () => { if (!achou) achou = -1; }; bt.onclick = segue; const tecla = (e) => { if (['ArrowRight', 'Enter', ' '].includes(e.key) && !e.repeat) { e.preventDefault(); segue(); } }; addEventListener('keydown', tecla);
+  const fogo = Som.tocar('assets/audio/vale-chamas-loop.mp3', .12); if (fogo) fogo.loop = true;
+  let zoom = 0, naVela = null;
+  const chama = (x, y, h, ang, a) => { if (a <= .01) return; cx.globalAlpha = a; cx.translate(x, y); cx.rotate(ang); cx.drawImage(S, -h * .25, -h * .985, h * .5, h); cx.rotate(-ang); cx.translate(-x, -y); cx.globalAlpha = 1; };
+  await g.laco((dt) => {
+    tt += dt; const { W, H } = g, rx = X(R0), ry = Y(R0), HB = Math.max(15, Math.min(24, W * .03 + 8));
+    if (!achou) { const d = dedo ? Math.hypot(dedo[0] - rx, dedo[1] - ry + HB * .5) : 999; sobre = d < 30 ? sobre + dt : Math.max(0, sobre - dt * 2); if (sobre > .7) achou = 1; }
+    if (achou && !zoom) { zoom = .0001; p.classList.add('some'); Som.sfx('chama-sobe', .7); removeEventListener('keydown', tecla); }
+    if (zoom) zoom = Math.min(1, zoom + dt / 2.3);
+    perto += (((dedo && !achou) ? 1 : 0) - perto) * Math.min(1, dt * 5); if (fogo && !fechou) fogo.volume = Som.ligado ? clamp((.12 + .3 * perto) * (1 - zoom), 0, 1) : 0;
+    dica.classList.toggle('on', !mexeu && tt > 4 && !achou);
+    const z = zoom * zoom * (3 - 2 * zoom), k = 1 + 1.9 * z; if (zoom && !naVela) naVela = vela();
+    // a mesa chega mais perto, e a reta vai para o lugar onde a vela está na imagem do berço
+    const fx = zoom ? rx + (naVela[0] - rx) * z : rx, fy = zoom ? ry + (naVela[1] - ry) * z : ry;
+    cx.save(); if (zoom) { cx.translate(fx, fy); cx.scale(k, k); cx.translate(-rx, -ry); } fundo(g, PEDRA, .42 + .58 * z);
+    const some = 1 - Math.min(1, zoom * 1.7);
+    for (const q of L) { const x = X(q), y = Y(q), d = dedo ? Math.hypot(x - dedo[0], y - dedo[1]) : 999, pt = clamp(1.25 - d / 120, 0, 1) * perto, luzinha = 1 - perto * .66 + .8 * pt, h = HB * (.72 + .5 * q.v) * (1 + .18 * pt), s = REDUZ ? Math.sin(q.f) : Math.sin(tt * q.w + q.f), a = .88 * luzinha * some * (1 - .55 * clamp(sobre / .7, 0, 1));
+      luz(cx, x, y - h * .5, h * 1.25, a * .34); chama(x, y, h, (REDUZ ? Math.sign(s || 1) * (.3 + .3 * Math.abs(s)) : s * q.a + Math.sin(tt * 3.1 + q.f * 2) * .07), a); }
+    const ajuda = REDUZ ? 1 : clamp((tt - 12) / 6, 0, 1), dR = dedo ? Math.hypot(rx - dedo[0], ry - dedo[1]) : 999, aR = achou ? 1 : Math.max(.88 * (1 - perto * .62 * (1 - clamp(1.25 - dR / 120, 0, 1))), ajuda * .95), hR = HB * (.72 + .5 * R0.v);
+    if (!zoom) { luz(cx, rx, ry - hR * .5, hR * (1.25 + ajuda * (1.2 + .25 * Math.sin(tt * 2.4)) + sobre), aR * (.34 + .4 * ajuda + .4 * sobre)); chama(rx, ry, hR * (1 + .12 * ajuda + .25 * sobre), 0, aR); }
+    cx.restore();
+    if (zoom) { const h = hR * 1.17 + (Math.max(30, naVela[2] * .085) - hR * 1.17) * z; luz(cx, fx, fy - h * .5, h * 2, .75); chama(fx, fy, h, 0, 1); }
+    if (!zoom) { const yp = p.offsetTop - 6, b = cx.createLinearGradient(0, yp, 0, yp + 46); b.addColorStop(0, 'rgba(5,4,5,0)'); b.addColorStop(1, 'rgba(5,4,5,.96)'); cx.fillStyle = b; cx.fillRect(0, yp, W, H - yp); }
+    if (zoom >= 1) return true;
+  });
+  fechou = true; if (fogo) { fogo.pause(); Som.vivos.delete(fogo); } g.fecha(); return { achou: achou > 0, t: Math.round(tt * 10) / 10 };
+}
+
+window.JOGOS11 = { duasMaos, vela, campo, cidade, reta };
 })();
