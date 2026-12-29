@@ -1104,14 +1104,14 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* He had been waiting twenty years for our rematch. I never picked the day.
 - ↳ *(markus)* 💭 **Laura pensa** *(chama alta)*: Prometi o duelo para a volta, sem chuva e sem plateia.
   - *EN:* I promised him the duel when I got back, with no rain and no crowd.
-- ↳ *(markus)* 💭 **Laura pensa** *(chama média)*: Ele ria pelo nariz quando eu dava uma ordem ruim.
-  - *EN:* He used to laugh through his nose when I gave a bad order.
+- ↳ *(markus)* 💭 **Laura pensa** *(chama média)*: Ele ria baixo quando eu dava uma ordem ruim.
+  - *EN:* He used to laugh under his breath when I gave a bad order.
 - ↳ *(markus)* 💭 **Laura pensa** *(chama baixa)*: Ele dizia: escolhe o dia do duelo. Eu dizia: na volta. Eu sempre dizia na volta.
   - *EN:* He used to say: pick the day of the duel. I used to say: when I’m back. I always used to say when I’m back.
 - ↳ *(outros)* 💭 **Laura pensa** *(chama alta)*: Deixei o melhor que eu tinha onde eu não ia estar. Cinco dias, num farol.
   - *EN:* I left the best I had where I wasn’t going to be. Five days, in a lighthouse.
-- ↳ *(outros)* 💭 **Laura pensa** *(chama média)*: Cinco dias. Ele ria pelo nariz quando eu dava uma ordem ruim.
-  - *EN:* Five days. He used to laugh through his nose when I gave a bad order.
+- ↳ *(outros)* 💭 **Laura pensa** *(chama média)*: Cinco dias. Ele ria baixo quando eu dava uma ordem ruim.
+  - *EN:* Five days. He used to laugh under his breath when I gave a bad order.
 - ↳ *(outros)* 💭 **Laura pensa** *(chama baixa)*: Ele dormia na sala de armas, de botas. Polia a espada do Simon quando achava que eu não via.
   - *EN:* He used to sleep in the armoury with his boots on. He used to polish Simon’s sword when he thought I couldn’t see.
 - ↳ *(faixa baixa, markus)* 🌫 **Outra voz em Laura (é Esmér):** Ele esperava você escolher o dia. Todo ano ele esperava.
@@ -1298,8 +1298,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* — Then sit here.
 - ↳ *(justine prometeu)* 💭 **Laura pensa:** As mãos dela estão sujas de tinta e mancham a minha cara.
   - *EN:* Her hands are dirty with ink and they stain my face.
-- ↳ *(justine prometeu, e no Cap. IV foi ao oratório com o lenço)* **Rêghos:** Justine puxa da manga de Laura um lenço velho, com um J azul no canto, e limpa o rosto dela. O lenço tem uma mancha de vinte anos. Agora tem uma de tinta.
-  - *EN:* Justine pulls an old handkerchief from Laura’s sleeve, with a blue J in the corner, and wipes her face. The handkerchief has a stain twenty years old. Now it has one of ink.
+- ↳ *(justine prometeu, e no Cap. IV foi ao oratório com o lenço)* **Rêghos:** Justine puxa da manga de Laura um lenço velho, com um J branco no canto, e limpa o rosto dela. O lenço tem uma mancha de vinte anos. Agora tem uma de tinta.
+  - *EN:* Justine pulls an old handkerchief from Laura’s sleeve, with a white J in the corner, and wipes her face. The handkerchief has a stain twenty years old. Now it has one of ink.
 - ↳ *(justine prometeu)* 🎙 `D38` **Rêghos:** Toda noite Justine reza aqui. Eu ouço. Redom inteira pede, e eu não atendo a todos. Hoje é ela quem levanta a chama.
   - *EN:* Every night Justine prays here. I hear her. All of Redom asks, and I do not answer everyone. Tonight it is she who raises the flame.
 
@@ -1527,8 +1527,8 @@ As escolhas abrem depois de “Próxima”, e a ordem dos botões é a que está
   - *EN:* Dolores counts the twenty-first, in the letter Laura does not open. I tell her so. She does not hear.
 - ↳ *(carta lida)* **Rêghos:** A carta de Dolores está dentro da armadura dela, do lado esquerdo. Laura põe a mão em cima, e Esmér fala mais baixo.
   - *EN:* Dolores’s letter is inside her armour, on the left side. Laura puts her hand over it, and Esmér speaks lower.
-- ↳ *(consorte markus)* 🌫 **Outra voz em Laura (é Esmér):** O Markus ria pelo nariz.
-  - *EN:* Markus used to laugh through his nose.
+- ↳ *(consorte markus)* 🌫 **Outra voz em Laura (é Esmér):** O Markus ria baixo.
+  - *EN:* Markus used to laugh under his breath.
 - ↳ *(consorte markus)* 💭 **Laura pensa:** Ria.
   - *EN:* He did.
 - 🎙 `D47` **Rêghos:** Ela responde. Não é para mim.
